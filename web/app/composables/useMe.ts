@@ -4,16 +4,10 @@ import {
   resolveNavAccessStatus,
 } from "~/utils/nav-access";
 
-interface RequestableRoleView {
-  key: string;
-  displayName: string;
-}
-
 export type NavAccessStatus =
   | "signed_out"
   | "resolving"
   | "ready_manage"
-  | "ready_requestable"
   | "ready_no_access"
   | "suspended"
   | "error";
@@ -27,7 +21,6 @@ interface NavAccessSnapshot {
   subject: string | null;
   status: NavAccessStatus;
   me: NavMeView | null;
-  requestableRoles: RequestableRoleView[];
   error: NavAccessError | null;
   requestId: number;
 }
@@ -46,7 +39,6 @@ export function useMe() {
     subject: null,
     status: "signed_out",
     me: null,
-    requestableRoles: [],
     error: null,
     requestId: 0,
   }));
@@ -54,14 +46,12 @@ export function useMe() {
   const accessStatus = computed(() => access.value.status);
   const accessError = computed(() => access.value.error);
   const accessSubject = computed(() => access.value.subject);
-  const requestableRoles = computed(() => access.value.requestableRoles);
 
   function clear() {
     access.value = {
       subject: null,
       status: "signed_out",
       me: null,
-      requestableRoles: [],
       error: null,
       requestId: access.value.requestId + 1,
     };
@@ -79,7 +69,6 @@ export function useMe() {
       subject: expectedSubject,
       status: "resolving",
       me: null,
-      requestableRoles: [],
       error: null,
       requestId,
     };
@@ -99,31 +88,13 @@ export function useMe() {
         throw new Error("Nav access subject does not match the active session");
       }
 
-      let roles: RequestableRoleView[] = [];
-      if (
-        resolved.membership?.status !== "suspended" &&
-        !hasNavManagementAccess(resolved)
-      ) {
-        roles = (
-          await call<{ items: RequestableRoleView[] }>(
-            "/api/v1/authorization/requestable-roles",
-          )
-        ).items;
-        if (
-          access.value.requestId !== requestId ||
-          user.value?.sub !== expectedSubject
-        ) {
-          return null;
-        }
-      }
       access.value = {
         subject: expectedSubject,
         status:
           resolved.membership?.status === "suspended"
             ? "suspended"
-            : resolveNavAccessStatus(resolved, roles.length),
+            : resolveNavAccessStatus(resolved),
         me: resolved,
-        requestableRoles: roles,
         error: null,
         requestId,
       };
@@ -139,7 +110,6 @@ export function useMe() {
         subject: expectedSubject,
         status: "error",
         me: null,
-        requestableRoles: [],
         error: toAccessError(failure),
         requestId,
       };
@@ -162,7 +132,6 @@ export function useMe() {
     accessStatus,
     accessError,
     accessSubject,
-    requestableRoles,
     refresh,
     clear,
   };

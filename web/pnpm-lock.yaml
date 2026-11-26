@@ -24,17 +24,20 @@ importers:
         specifier: file:vendor/yueli-http-runtime-0.2.2.tgz
         version: file:vendor/yueli-http-runtime-0.2.2.tgz
       '@yueli/identity-nuxt':
-        specifier: file:vendor/yueli-identity-nuxt-0.2.8-preview.20261124.contacts.1.tgz
-        version: file:vendor/yueli-identity-nuxt-0.2.8-preview.20261124.contacts.1.tgz(d34c8c70aafd4f194c5fdf6a15f80eaa)
+        specifier: file:vendor/yueli-identity-nuxt-0.2.9-preview.20261127.mobile-nav.1.tgz
+        version: file:vendor/yueli-identity-nuxt-0.2.9-preview.20261127.mobile-nav.1.tgz(719066eda27d7b15ca0ccf4e218c5829)
       '@yueli/nuxt-runtime':
         specifier: file:vendor/yueli-nuxt-runtime-0.1.5-preview.20261125.traffic.1.tgz
         version: file:vendor/yueli-nuxt-runtime-0.1.5-preview.20261125.traffic.1.tgz(@yueli/http-runtime@file:vendor/yueli-http-runtime-0.2.2.tgz)(magic-string@1.4.5)(magicast@0.5.5)(nuxt@4.7.0(419d7b2fdfd3434aa596f37917757aa5))(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))
       '@yueli/site-profile':
         specifier: file:vendor/yueli-site-profile-0.1.0.tgz
         version: file:vendor/yueli-site-profile-0.1.0.tgz(vue@3.5.46(typescript@6.0.3))
+      '@yueli/traffic-nuxt':
+        specifier: file:vendor/yueli-traffic-nuxt-0.1.2.tgz
+        version: file:vendor/yueli-traffic-nuxt-0.1.2.tgz(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(419d7b2fdfd3434aa596f37917757aa5))(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))
       '@yueli/ui':
-        specifier: file:vendor/yueli-ui-0.10.4-preview.20261124.contacts.1.tgz
-        version: file:vendor/yueli-ui-0.10.4-preview.20261124.contacts.1.tgz(a924fea2c493f3d42bfe5e573660bd55)
+        specifier: file:vendor/yueli-ui-0.10.5-preview.20261127.mobile-nav.1.tgz
+        version: file:vendor/yueli-ui-0.10.5-preview.20261127.mobile-nav.1.tgz(a924fea2c493f3d42bfe5e573660bd55)
       nuxt:
         specifier: 4.7.0
         version: 4.7.0(419d7b2fdfd3434aa596f37917757aa5)
@@ -261,16 +264,8 @@ packages:
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
     engines: {node: '>=18'}
 
-  '@clack/core@1.4.3':
-    resolution: {integrity: sha512-/kr3UWNtdJfxZtPgDqUOmG2pvwlmcLGheex5yiZKdwbzZJxhV+HMNR9QNmyY5cGwTNV6LrR7Jtp+KjhUAP1qBQ==}
-    engines: {node: '>= 20.12.0'}
-
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
-    engines: {node: '>= 20.12.0'}
-
-  '@clack/prompts@1.7.0':
-    resolution: {integrity: sha512-y7/yvZ2TPAnR9+jnc00klvNNLkJiXFFrQA/hlLCcxA9a2A4zQIOimyFQ9XfwYKiGD1fb5GY8vbKIIgO8d5Tb2A==}
     engines: {node: '>= 20.12.0'}
 
   '@clack/prompts@1.9.0':
@@ -1961,15 +1956,15 @@ packages:
     resolution: {integrity: sha512-FJiANKxrxqCUyIsZZe6x3bbtZCWWzoE4DMl2goYBkccxynLP+wkv8vKYF09wCoUBPp3fgbD3s+UfAMsYX6u6ZQ==, tarball: file:vendor/yueli-http-runtime-0.2.2.tgz}
     version: 0.2.2
 
-  '@yueli/identity-nuxt@file:vendor/yueli-identity-nuxt-0.2.8-preview.20261124.contacts.1.tgz':
-    resolution: {integrity: sha512-xB9XSJWOZPPz9u6FiMbnujXSIDOswCV6br4Kk0+JFCVblTfyo+W2NBkzb1xhhuXDR6DqR3gxFyBKCrQ/Ram4KA==, tarball: file:vendor/yueli-identity-nuxt-0.2.8-preview.20261124.contacts.1.tgz}
-    version: 0.2.8-preview.20261124.contacts.1
+  '@yueli/identity-nuxt@file:vendor/yueli-identity-nuxt-0.2.9-preview.20261127.mobile-nav.1.tgz':
+    resolution: {integrity: sha512-Sutfw45GJSwTZfmCscqJL69R2Q1ccdGBS+1uPpYF+fr/CbSJkyxXJkO0mpUgOGn2FAEjBd47q7raUqP12SrdlQ==, tarball: file:vendor/yueli-identity-nuxt-0.2.9-preview.20261127.mobile-nav.1.tgz}
+    version: 0.2.9-preview.20261127.mobile-nav.1
     engines: {node: 24.18.x, pnpm: 10.28.x}
     peerDependencies:
       '@nuxt/icon': ^2.4.1
       '@nuxt/ui': ^4.9.0
       '@yueli/nuxt-runtime': ^0.1.4
-      '@yueli/ui': 0.10.4-preview.20261124.contacts.1
+      '@yueli/ui': 0.10.5-preview.20261127.mobile-nav.1
       nuxt: ^4.5.1
       vue: ^3.5.0
 
@@ -1989,9 +1984,15 @@ packages:
       vue:
         optional: true
 
-  '@yueli/ui@file:vendor/yueli-ui-0.10.4-preview.20261124.contacts.1.tgz':
-    resolution: {integrity: sha512-bjb1JGX9f9iI7XxyMYQc4zxUgidJtcvc4Gac2ire1IEdjz6E50AqPe+MY3Muy1tr1VSo6l7EHHpGrZqWz6dOCg==, tarball: file:vendor/yueli-ui-0.10.4-preview.20261124.contacts.1.tgz}
-    version: 0.10.4-preview.20261124.contacts.1
+  '@yueli/traffic-nuxt@file:vendor/yueli-traffic-nuxt-0.1.2.tgz':
+    resolution: {integrity: sha512-SWy8RC39mxTUiRg1hjziezvLwZzjbdkfWJIEXpCf2OjgR6zZSORN5vjw1hUC2Ir2yv7PB7iQOln7Dye+ma4N4g==, tarball: file:vendor/yueli-traffic-nuxt-0.1.2.tgz}
+    version: 0.1.2
+    peerDependencies:
+      nuxt: ^4.7.0
+
+  '@yueli/ui@file:vendor/yueli-ui-0.10.5-preview.20261127.mobile-nav.1.tgz':
+    resolution: {integrity: sha512-Tk8Ep0RW59KxSTjy5QHxHIzQ3aPDVVSeLhQkI8/LagjKl36ye2W0W4U+audRWI/To8i2iH7kPPdVFzMbJivN3A==, tarball: file:vendor/yueli-ui-0.10.5-preview.20261127.mobile-nav.1.tgz}
+    version: 0.10.5-preview.20261127.mobile-nav.1
     hasBin: true
     peerDependencies:
       '@iconify-json/tabler': 1.2.35
@@ -3675,9 +3676,6 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
-  sisteransi@1.0.5:
-    resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
-
   sisteransi@2.0.0:
     resolution: {integrity: sha512-2WCqLdt12eN6ehLI50S2/ZxoowXU3DD1KVPRyVP0WEsFahrGZZmCdq1K59qjJljMRIDTwx1D9YaRK+hDneBUMg==}
     engines: {node: '>=20'}
@@ -4802,25 +4800,11 @@ snapshots:
     dependencies:
       fontkitten: 1.0.3
 
-  '@clack/core@1.4.3':
-    dependencies:
-      fast-wrap-ansi: 0.2.2
-      sisteransi: 1.0.5
-    optional: true
-
   '@clack/core@1.6.0':
     dependencies:
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.2
       sisteransi: 2.0.0
-
-  '@clack/prompts@1.7.0':
-    dependencies:
-      '@clack/core': 1.4.3
-      fast-string-width: 3.0.2
-      fast-wrap-ansi: 0.2.2
-      sisteransi: 1.0.5
-    optional: true
 
   '@clack/prompts@1.9.0':
     dependencies:
@@ -5288,14 +5272,14 @@ snapshots:
 
   '@nuxt/devtools-wizard@3.4.0':
     dependencies:
-      '@clack/prompts': 1.7.0
+      '@clack/prompts': 1.9.0
       consola: 3.4.2
       diff: 8.0.4
       execa: 8.0.1
       magicast: 0.5.5
       pathe: 2.0.3
       pkg-types: 2.4.0
-      semver: 7.8.5
+      semver: 7.8.6
     optional: true
 
   '@nuxt/devtools@3.4.0(@nuxt/schema@4.7.0)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(giget@3.3.1)(ioredis@5.11.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))(vue@3.5.46(typescript@6.0.3))':
@@ -5323,12 +5307,12 @@ snapshots:
       pathe: 2.0.3
       perfect-debounce: 2.1.0
       pkg-types: 2.4.0
-      semver: 7.8.5
+      semver: 7.8.6
       simple-git: 3.36.0
       sirv: 3.0.2
       structured-clone-es: 2.0.1
       tinyglobby: 0.2.17
-      unstorage: 1.17.5(db0@0.3.4)(ioredis@5.11.1)
+      unstorage: 1.17.6(db0@0.3.4)(ioredis@5.11.1)
       vite: 8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
       vite-plugin-inspect: 11.4.1(@nuxt/kit@4.7.0(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))))(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
       vite-plugin-vue-tracer: 1.4.0(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))(vue@3.5.46(typescript@6.0.3))
@@ -6000,7 +5984,7 @@ snapshots:
       exsolve: 1.2.0
       pathe: 2.0.3
       pkg-types: 2.4.0
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - '@nuxt/schema'
       - confbox
@@ -6951,12 +6935,12 @@ snapshots:
 
   '@yueli/http-runtime@file:vendor/yueli-http-runtime-0.2.2.tgz': {}
 
-  '@yueli/identity-nuxt@file:vendor/yueli-identity-nuxt-0.2.8-preview.20261124.contacts.1.tgz(d34c8c70aafd4f194c5fdf6a15f80eaa)':
+  '@yueli/identity-nuxt@file:vendor/yueli-identity-nuxt-0.2.9-preview.20261127.mobile-nav.1.tgz(719066eda27d7b15ca0ccf4e218c5829)':
     dependencies:
       '@nuxt/icon': 2.6.2(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))(vue@3.5.46(typescript@6.0.3))
       '@nuxt/ui': 4.11.2(da48ebfbf2e5d61585e570d854810176)
       '@yueli/nuxt-runtime': file:vendor/yueli-nuxt-runtime-0.1.5-preview.20261125.traffic.1.tgz(@yueli/http-runtime@file:vendor/yueli-http-runtime-0.2.2.tgz)(magic-string@1.4.5)(magicast@0.5.5)(nuxt@4.7.0(419d7b2fdfd3434aa596f37917757aa5))(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))
-      '@yueli/ui': file:vendor/yueli-ui-0.10.4-preview.20261124.contacts.1.tgz(a924fea2c493f3d42bfe5e573660bd55)
+      '@yueli/ui': file:vendor/yueli-ui-0.10.5-preview.20261127.mobile-nav.1.tgz(a924fea2c493f3d42bfe5e573660bd55)
       nuxt: 4.7.0(419d7b2fdfd3434aa596f37917757aa5)
       vue: 3.5.46(typescript@6.0.3)
 
@@ -6977,7 +6961,24 @@ snapshots:
     optionalDependencies:
       vue: 3.5.46(typescript@6.0.3)
 
-  '@yueli/ui@file:vendor/yueli-ui-0.10.4-preview.20261124.contacts.1.tgz(a924fea2c493f3d42bfe5e573660bd55)':
+  '@yueli/traffic-nuxt@file:vendor/yueli-traffic-nuxt-0.1.2.tgz(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(419d7b2fdfd3434aa596f37917757aa5))(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))':
+    dependencies:
+      '@nuxt/kit': 4.7.0(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)))
+      h3: 1.15.11
+      nuxt: 4.7.0(419d7b2fdfd3434aa596f37917757aa5)
+    transitivePeerDependencies:
+      - '@nuxt/schema'
+      - confbox
+      - dotenv
+      - giget
+      - jiti
+      - magic-string
+      - mlly
+      - oxc-parser
+      - rolldown
+      - unplugin
+
+  '@yueli/ui@file:vendor/yueli-ui-0.10.5-preview.20261127.mobile-nav.1.tgz(a924fea2c493f3d42bfe5e573660bd55)':
     dependencies:
       '@iconify-json/tabler': 1.2.35
       '@iconify/vue': 5.0.5(vue@3.5.46(typescript@6.0.3))
@@ -8867,9 +8868,6 @@ snapshots:
       mrmime: 2.0.1
       totalist: 3.0.1
 
-  sisteransi@1.0.5:
-    optional: true
-
   sisteransi@2.0.0: {}
 
   slash@5.1.0: {}
@@ -9389,7 +9387,7 @@ snapshots:
       exsolve: 1.2.0
       magic-string: 0.30.21
       pathe: 2.0.3
-      source-map-js: 1.2.1
+      source-map-js: 1.2.4
       vite: 8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
       vue: 3.5.46(typescript@6.0.3)
     optional: true

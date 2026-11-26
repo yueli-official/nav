@@ -20,10 +20,9 @@ describe("Nav access presentation", () => {
   });
 
   test("only presents an application when a role is requestable", () => {
-    expect(resolveNavAccessStatus(me(["nav.link.submit"]), 0)).toBe(
+    expect(resolveNavAccessStatus(me(["nav.link.submit"]))).toBe(
       "ready_manage",
     );
-    expect(resolveNavAccessStatus(me([]), 1)).toBe("ready_requestable");
-    expect(resolveNavAccessStatus(me([]), 0)).toBe("ready_no_access");
+    expect(resolveNavAccessStatus(me([]))).toBe("ready_no_access");
   });
 });

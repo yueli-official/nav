@@ -19,7 +19,11 @@ const cookieSecure =
 
 export default defineNuxtConfig({
   extends: ["@yueli/identity-nuxt"],
-  modules: ["@nuxt/ui", "@yueli/ui", "@yueli/nuxt-runtime"],
+  modules: [["@yueli/traffic-nuxt", {
+    origin: "https://nav.yuelili.com",
+    pageViews: false,
+    routes: [{ pattern: "^/(?:navigation|(?:categories|topics)/[^/]+)?$", resource: "/" }],
+  }],"@nuxt/ui", "@yueli/ui", "@yueli/nuxt-runtime"],
   vite: {
     resolve: {
       dedupe: ["vue", "vue-router", "@vue/runtime-core", "@vue/runtime-dom"],

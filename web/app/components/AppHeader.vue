@@ -26,20 +26,10 @@ const accountActions = computed<readonly AccountMenuAction[]>(() => {
           to: "/manage",
         },
       ];
-    case "ready_requestable":
-      return [
-        {
-          label: "申请成为内容维护者",
-          description: "申请本站当前开放的维护角色",
-          icon: "i-tabler-user-edit",
-          to: "/contribute",
-        },
-      ];
     case "ready_no_access":
       return [
         {
-          label: "本站暂无维护权限",
-          description: "当前没有向你开放的维护角色",
+          label: "本站未开放链接投稿",
           icon: "i-tabler-user-off",
           disabled: true,
         },
