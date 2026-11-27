@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { portalRecommendations, searchPortalEntries } from "~/data/portal";
+import { portalRecommendations } from "~/data/portal";
 
 defineProps<{ placeholder?: string }>();
 
@@ -7,7 +7,7 @@ const { open, closeSearch } = useNavigationSearch();
 const query = ref("");
 const searchInput = useTemplateRef<{ focus: () => void }>("search-input");
 const searching = computed(() => Boolean(query.value.trim()));
-const results = computed(() => searchPortalEntries(query.value));
+const results = usePortalSearchResults(query);
 const displayedEntries = computed(() => searching.value ? results.value : portalRecommendations);
 
 watch(open, async (isOpen) => {
@@ -20,6 +20,7 @@ watch(open, async (isOpen) => {
 async function openFirstResult() {
   const first = displayedEntries.value[0];
   if (!first) return;
+  if (first.id) recordNavigationClick(first.id);
   closeSearch();
   await navigateTo(first.url, { external: true });
 }
@@ -44,7 +45,7 @@ async function openFirstResult() {
 
       <div class="max-h-[min(60dvh,32rem)] overflow-y-auto p-2.5">
         <ul v-if="displayedEntries.length" class="space-y-0.5">
-          <li v-for="entry in displayedEntries" :key="entry.url">
+          <li v-for="entry in displayedEntries" :key="entry.id || entry.url">
             <PortalEntryLink :entry="entry" @click="closeSearch" />
           </li>
         </ul>

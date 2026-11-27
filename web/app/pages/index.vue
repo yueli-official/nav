@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { portalSites, searchPortalEntries } from "~/data/portal";
+import { portalSites } from "~/data/portal";
 import type { NavigationResponse } from "~/types/navigation";
 
 definePageMeta({ width: "wide" });
@@ -17,7 +17,7 @@ const { brand } = useSiteRuntime();
 const query = ref("");
 const resultList = useTemplateRef<HTMLUListElement>("result-list");
 const searching = computed(() => Boolean(query.value.trim()));
-const results = computed(() => searchPortalEntries(query.value));
+const results = usePortalSearchResults(query);
 
 useHead(() => ({
   title: data.value?.site.name || brand.value,
@@ -40,10 +40,10 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
       />
     </section>
 
-    <section v-if="searching" id="categories" class="scroll-mt-24 space-y-3" aria-labelledby="results-title">
+    <section v-if="searching" class="space-y-3" aria-labelledby="results-title">
       <h2 id="results-title" class="font-display text-lg font-semibold text-highlighted">搜索结果</h2>
       <ul v-if="results.length" ref="result-list" class="grid gap-2 sm:grid-cols-2">
-        <li v-for="entry in results" :key="entry.url" class="rounded-xl border border-default bg-default p-1">
+        <li v-for="entry in results" :key="entry.id || entry.url" class="rounded-xl border border-default bg-default p-1">
           <PortalEntryLink :entry="entry" />
         </li>
       </ul>
@@ -52,7 +52,23 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
       </p>
     </section>
 
-    <section v-else id="categories" class="scroll-mt-24 space-y-4" aria-labelledby="sites-title">
+    <template v-else>
+      <nav v-if="data?.categories.length" id="categories" class="scroll-mt-24 space-y-3" aria-labelledby="categories-title">
+        <h2 id="categories-title" class="font-display text-lg font-semibold text-highlighted">分类目录</h2>
+        <ul class="flex flex-wrap gap-2">
+          <li v-for="category in data.categories" :key="category.id">
+            <UButton
+              :to="`/categories/${category.id}`"
+              :label="category.title"
+              :icon="category.icon"
+              size="sm"
+              color="neutral"
+              variant="soft"
+            />
+          </li>
+        </ul>
+      </nav>
+    <section class="space-y-4" aria-labelledby="sites-title">
       <h2 id="sites-title" class="font-display text-lg font-semibold text-highlighted">月离站群</h2>
       <div class="grid gap-4 md:grid-cols-2">
         <article
@@ -86,5 +102,6 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
         </article>
       </div>
     </section>
+    </template>
   </div>
 </template>

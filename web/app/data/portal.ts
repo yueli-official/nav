@@ -16,6 +16,7 @@ interface PortalSite {
 }
 
 export interface PortalEntry {
+  id?: string;
   title: string;
   site: string;
   url: string;
@@ -159,7 +160,7 @@ const siteEntries = portalSites.map((site) =>
 );
 
 const searchableEntries = siteEntries.flat();
-export const portalRecommendations = siteEntries.flatMap(([first]) => first ? [first.entry] : []);
+export const portalRecommendations: PortalEntry[] = siteEntries.flatMap(([first]) => first ? [first.entry] : []);
 
 export function searchPortalEntries(query: string) {
   const terms = query.normalize("NFKC").trim().toLowerCase().split(/\s+/);
