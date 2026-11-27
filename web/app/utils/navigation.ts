@@ -1,5 +1,6 @@
 import type {
   NavigationCatalog,
+  NavigationCategory,
   NavigationItemKind,
   NavigationResult,
 } from "../types/navigation";
@@ -24,6 +25,10 @@ export function domainFromUrl(url: string) {
 
 export function kindLabel(kind: NavigationItemKind) {
   return kindLabels[kind];
+}
+
+export function publishedNavigationCategories(categories: NavigationCategory[]) {
+  return categories.filter((category) => category.groups.some((group) => group.linkCount > 0));
 }
 
 export function flattenNavigation(

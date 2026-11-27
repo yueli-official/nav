@@ -110,6 +110,28 @@ const { loggedIn: headerLoggedIn } = useAuth();
         </span>
       </NuxtLink>
 
+      <nav
+        aria-label="主导航"
+        class="order-last flex basis-full flex-wrap gap-1 border-t border-default pt-2 sm:order-none sm:ml-3 sm:basis-auto sm:border-0 sm:pt-0"
+      >
+        <NuxtLink
+          to="/#categories"
+          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-muted transition hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+          active-class=""
+          aria-current-value="false"
+        >
+          导航
+        </NuxtLink>
+        <NuxtLink
+          to="/#sites"
+          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-muted transition hover:bg-elevated hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+          active-class=""
+          aria-current-value="false"
+        >
+          站群
+        </NuxtLink>
+      </nav>
+
       <div class="ml-auto flex shrink-0 items-center gap-1">
         <UButton
           color="neutral"

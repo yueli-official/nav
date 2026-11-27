@@ -48,11 +48,11 @@ function recordClick() {
       </div>
     </div>
 
-    <p class="mt-3 line-clamp-2 min-h-[3rem] text-sm leading-6 text-toned">
+    <p v-if="entry.item.featured && entry.item.description" class="mt-2 line-clamp-2 text-sm leading-5 text-toned">
       {{ entry.item.description }}
     </p>
 
-    <div class="mt-4 flex min-w-0 items-center gap-2">
+    <div class="mt-2 flex min-w-0 items-center gap-2">
       <UBadge
         :label="kindLabel(entry.item.kind)"
         color="primary"

@@ -13,6 +13,14 @@ if (typeof route.query.category === "string" && route.query.category) {
 }
 
 const { data } = useNuxtData<NavigationResponse>("navigation-catalog");
+const categoryPreviews = computed(() => {
+  if (!data.value) return [];
+  const entries = flattenNavigation(data.value);
+  return publishedNavigationCategories(data.value.categories).map((category) => ({
+    category,
+    entries: featuredNavigation(entries.filter((entry) => entry.categoryId === category.id), 3),
+  }));
+});
 const { brand } = useSiteRuntime();
 const query = ref("");
 const resultList = useTemplateRef<HTMLUListElement>("result-list");
@@ -52,23 +60,36 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
       </p>
     </section>
 
-    <template v-else>
-      <nav v-if="data?.categories.length" id="categories" class="scroll-mt-24 space-y-3" aria-labelledby="categories-title">
-        <h2 id="categories-title" class="font-display text-lg font-semibold text-highlighted">分类目录</h2>
-        <ul class="flex flex-wrap gap-2">
-          <li v-for="category in data.categories" :key="category.id">
-            <UButton
-              :to="`/categories/${category.id}`"
-              :label="category.title"
-              :icon="category.icon"
-              size="sm"
-              color="neutral"
-              variant="soft"
-            />
+    <section v-if="categoryPreviews.length" id="categories" class="scroll-mt-36 space-y-6" aria-label="导航分类">
+      <section
+        v-for="{ category, entries } in categoryPreviews"
+        :key="category.id"
+        class="min-w-0 space-y-2.5"
+        :aria-labelledby="`home-category-${category.id}`"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <h2 :id="`home-category-${category.id}`" class="flex min-w-0 items-center gap-2 font-display text-lg font-semibold text-highlighted">
+            <UIcon :name="category.icon" class="size-5 shrink-0 text-primary" aria-hidden="true" />
+            {{ category.title }}
+          </h2>
+          <UButton
+            :to="`/categories/${category.id}`"
+            :aria-label="`更多${category.title}`"
+            label="更多"
+            trailing-icon="i-tabler-arrow-right"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+          />
+        </div>
+        <ul class="grid auto-cols-[minmax(13rem,75%)] grid-flow-col gap-3 overflow-x-auto px-1 py-1 sm:auto-cols-[minmax(0,1fr)]">
+          <li v-for="entry in entries" :key="entry.item.id" class="min-w-0">
+            <NavigationLinkCard :entry="entry" />
           </li>
         </ul>
-      </nav>
-    <section class="space-y-4" aria-labelledby="sites-title">
+      </section>
+    </section>
+    <section id="sites" class="scroll-mt-36 space-y-4 border-t border-default pt-6" aria-labelledby="sites-title">
       <h2 id="sites-title" class="font-display text-lg font-semibold text-highlighted">月离站群</h2>
       <div class="grid gap-4 md:grid-cols-2">
         <article
@@ -86,7 +107,6 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
               </div>
               <UIcon name="i-tabler-arrow-up-right" class="size-4 shrink-0 text-muted group-hover:text-primary" aria-hidden="true" />
             </a>
-            <p class="mt-3 text-sm leading-6 text-toned">{{ site.description }}</p>
           </div>
           <ul class="flex flex-wrap gap-2 border-t border-default px-4 py-3 sm:px-5" aria-label="快速入口">
             <li v-for="link in site.links" :key="link.path">
@@ -102,6 +122,5 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
         </article>
       </div>
     </section>
-    </template>
   </div>
 </template>
