@@ -304,6 +304,19 @@
       ]
     },
     {
+      "id": "nav.get.api.v1.nav.submission-policy",
+      "method": "GET",
+      "path": "/api/v1/nav/submission-policy",
+      "success": {
+        "status": 200,
+        "kind": "resource",
+        "schemaRef": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.GetSubmissionPolicyRes"
+      },
+      "errors": [
+        "nav.authorization_unavailable"
+      ]
+    },
+    {
       "id": "nav.get.api.v1.site.branding",
       "method": "GET",
       "path": "/api/v1/site/branding",
@@ -709,6 +722,26 @@
       ]
     },
     {
+      "id": "nav.post.api.v1.nav.submissions",
+      "method": "POST",
+      "path": "/api/v1/nav/submissions",
+      "success": {
+        "status": 201,
+        "kind": "resource",
+        "schemaRef": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.SubmitLinkRes"
+      },
+      "errors": [
+        "nav.authorization_unavailable",
+        "nav.forbidden",
+        "nav.invalid_input",
+        "nav.membership_unavailable",
+        "nav.membership_suspended",
+        "nav.not_found",
+        "nav.conflict",
+        "common.rate_limited"
+      ]
+    },
+    {
       "id": "nav.post.api.v1.traffic.views",
       "method": "POST",
       "path": "/api/v1/traffic/views",
@@ -758,6 +791,24 @@
         "nav.site_profile_precondition_required",
         "nav.site_profile_revision_conflict",
         "nav.invalid_input"
+      ]
+    },
+    {
+      "id": "nav.put.api.v1.admin.nav.submission-policy",
+      "method": "PUT",
+      "path": "/api/v1/admin/nav/submission-policy",
+      "success": {
+        "status": 200,
+        "kind": "resource",
+        "schemaRef": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.UpdateSubmissionPolicyRes"
+      },
+      "errors": [
+        "nav.authorization_unavailable",
+        "nav.forbidden",
+        "nav.invalid_input",
+        "nav.membership_unavailable",
+        "nav.membership_suspended",
+        "nav.site_profile_revision_conflict"
       ]
     },
     {

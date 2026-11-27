@@ -10,6 +10,7 @@ const { brand } = useSiteRuntime();
 const { can, isAdministrator } = useMe();
 
 const currentLabel = computed(() => {
+  if (route.path === "/manage/submission-settings") return "投稿设置";
   if (route.path === "/manage") return "站点链接";
   if (route.path.startsWith("/manage/categories")) return "分类与主题";
   if (route.path.startsWith("/manage/tags")) return "标签治理";
@@ -74,7 +75,7 @@ const navigation = computed<readonly AdminNavigationItem[]>(() => [
           label: "站点设置",
           icon: "i-tabler-settings",
           to: "/manage/settings",
-          active: active("/manage/settings"),
+          active: active("/manage/settings") || route.path === "/manage/submission-settings",
         },
       ]
     : []),

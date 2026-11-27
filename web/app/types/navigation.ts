@@ -254,3 +254,10 @@ export interface NavigationMembersResponse {
   page: number;
   size: number;
 }
+export interface SubmissionPolicy {
+  mode: "guest" | "user" | "admin";
+  guestDailyLimit: number;
+  userDailyLimit: number;
+  adminDailyLimit: number;
+  revision: number;
+}

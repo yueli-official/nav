@@ -57,6 +57,7 @@ func Configure(server *ghttp.Server, deps Deps) {
 		if verifier != nil {
 			middlewares = append(middlewares, runtime.OptionalAuth(verifier), controller.PersonalTokenRoutes)
 		}
+		middlewares = append(middlewares, controller.AuthorizationMiddleware(deps.Authorization))
 		group.Middleware(middlewares...)
 		group.Bind(controller.NewPublic(deps.Catalog))
 		if deps.Traffic != nil {
@@ -77,5 +78,6 @@ func Configure(server *ghttp.Server, deps Deps) {
 		}
 		group.Bind(controller.NewMembers(deps.Membership))
 		group.Bind(controller.NewPersonalPermissions(deps.PersonalSite, deps.Authorization))
+		group.Bind(controller.NewSubmissions(deps.Catalog))
 	})
 }

@@ -127,6 +127,8 @@ export default defineNuxtConfig({
       process.env.NUXT_IDENTITY_BASE || "http://127.0.0.1:8081",
     cookieSecure,
     authCookieSecure: cookieSecure,
+    guestCookieSecure: cookieSecure,
+    guestSessionTtlSeconds: 30 * 24 * 60 * 60,
     sealSecret:
       process.env.NUXT_SEAL_SECRET ||
       "dev-nav-seal-secret-change-me-0123456789abcdef",

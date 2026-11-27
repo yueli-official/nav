@@ -213,6 +213,7 @@ function discard() {
         @save="submitSettings"
       >
         <template #actions>
+          <UButton v-if="canManageSettings" to="/manage/submission-settings" variant="soft" color="neutral" label="投稿设置" />
           <UButton
             to="/"
             target="_blank"

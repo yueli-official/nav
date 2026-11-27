@@ -27,13 +27,7 @@ const accountActions = computed<readonly AccountMenuAction[]>(() => {
         },
       ];
     case "ready_no_access":
-      return [
-        {
-          label: "本站未开放链接投稿",
-          icon: "i-tabler-user-off",
-          disabled: true,
-        },
-      ];
+      return [];
     case "suspended":
       return [
         {

@@ -2064,6 +2064,19 @@
         },
         "type": "object"
       },
+      "github.com.yueli-official.nav.api.api.v1.GetSubmissionPolicyReq": {
+        "properties": {},
+        "type": "object"
+      },
+      "github.com.yueli-official.nav.api.api.v1.GetSubmissionPolicyRes": {
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/github.com.yueli-official.nav.api.internal.navauthz.SubmissionPolicy",
+            "description": ""
+          }
+        },
+        "type": "object"
+      },
       "github.com.yueli-official.nav.api.api.v1.GetTrafficOverviewReq": {
         "properties": {},
         "type": "object"
@@ -2586,6 +2599,10 @@
             "format": "string",
             "type": "string"
           },
+          "referrer": {
+            "format": "string",
+            "type": "string"
+          },
           "visitorId": {
             "format": "string",
             "type": "string"
@@ -2796,6 +2813,48 @@
         },
         "type": "object"
       },
+      "github.com.yueli-official.nav.api.api.v1.SubmitLinkReq": {
+        "properties": {
+          "description": {
+            "format": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "groupId": {
+            "format": "string",
+            "type": "string"
+          },
+          "title": {
+            "format": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "format": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "title",
+          "url",
+          "description"
+        ],
+        "type": "object"
+      },
+      "github.com.yueli-official.nav.api.api.v1.SubmitLinkRes": {
+        "properties": {
+          "id": {
+            "format": "string",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "github.com.yueli-official.nav.api.api.v1.TagView": {
         "properties": {
           "linkCount": {
@@ -2835,6 +2894,40 @@
           "views": {
             "format": "int64",
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "github.com.yueli-official.nav.api.api.v1.UpdateSubmissionPolicyReq": {
+        "properties": {
+          "adminDailyLimit": {
+            "format": "int",
+            "type": "integer"
+          },
+          "guestDailyLimit": {
+            "format": "int",
+            "type": "integer"
+          },
+          "mode": {
+            "format": "string",
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "userDailyLimit": {
+            "format": "int",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "github.com.yueli-official.nav.api.api.v1.UpdateSubmissionPolicyRes": {
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/github.com.yueli-official.nav.api.internal.navauthz.SubmissionPolicy",
+            "description": ""
           }
         },
         "type": "object"
@@ -2886,6 +2979,31 @@
           "application": {
             "$ref": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.AuthorizationApplicationView",
             "description": ""
+          }
+        },
+        "type": "object"
+      },
+      "github.com.yueli-official.nav.api.internal.navauthz.SubmissionPolicy": {
+        "properties": {
+          "adminDailyLimit": {
+            "format": "int",
+            "type": "integer"
+          },
+          "guestDailyLimit": {
+            "format": "int",
+            "type": "integer"
+          },
+          "mode": {
+            "format": "string",
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "userDailyLimit": {
+            "format": "int",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -3852,6 +3970,37 @@
         ]
       }
     },
+    "/api/v1/admin/nav/submission-policy": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.UpdateSubmissionPolicyReq",
+                "description": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.UpdateSubmissionPolicyRes",
+                  "description": ""
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Update the navigation submission policy",
+        "tags": [
+          "Admin Nav"
+        ]
+      }
+    },
     "/api/v1/admin/nav/tags": {
       "get": {
         "parameters": [
@@ -4769,6 +4918,58 @@
           }
         },
         "summary": "Get a proxied navigation link favicon",
+        "tags": [
+          "Nav"
+        ]
+      }
+    },
+    "/api/v1/nav/submission-policy": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.GetSubmissionPolicyRes",
+                  "description": ""
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Read the navigation submission policy",
+        "tags": [
+          "Nav"
+        ]
+      }
+    },
+    "/api/v1/nav/submissions": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.SubmitLinkReq",
+                "description": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/github.com.yueli-official.nav.api.api.v1.SubmitLinkRes",
+                  "description": ""
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Suggest a link for moderation",
         "tags": [
           "Nav"
         ]

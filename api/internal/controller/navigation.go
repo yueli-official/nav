@@ -11,7 +11,6 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/yueli-official/foundation/go/authorization"
-	"github.com/yueli-official/foundation/go/goframe/ratelimit"
 	"github.com/yueli-official/foundation/go/identifier"
 	"github.com/yueli-official/foundation/go/problem"
 	v1 "github.com/yueli-official/nav/api/api/v1"
@@ -21,8 +20,6 @@ import (
 	"github.com/yueli-official/nav/api/internal/navauthz"
 	"github.com/yueli-official/nav/api/internal/naverr"
 )
-
-var submissionFrequency = ratelimit.MustNew(ratelimit.Policy{Limit: 10, Window: 24 * time.Hour})
 
 type Public struct {
 	service *catalog.Service
@@ -459,13 +456,18 @@ func (c *Admin) AdminCreateLink(ctx context.Context, req *v1.AdminCreateLinkReq)
 		}
 	}
 	value := input(req.LinkInput)
-	value.SubmitterSub = authorizationService(ctx).Subject(ctx).ID
-	if !authorizationService(ctx).IsAdministrator(ctx) && !submissionFrequency.Evaluate(value.SubmitterSub).Allowed {
-		limited, err := problem.NewError(naverr.DescriptorRateLimited, nil)
-		if err != nil {
-			return nil, err
-		}
-		return nil, limited
+	service := authorizationService(ctx)
+	value.SubmitterSub = service.Subject(ctx).ID
+	policy, err := service.SubmissionPolicy(ctx)
+	if err != nil {
+		return nil, naverr.AuthorizationUnavailable()
+	}
+	administrator, err := service.SubmissionAdministrator(ctx)
+	if err != nil {
+		return nil, naverr.AuthorizationUnavailable()
+	}
+	if err := checkSubmissionQuota(ctx, service, value.SubmitterSub, policy.DailyLimit(false, administrator)); err != nil {
+		return nil, err
 	}
 	link, err := c.service.CreateLink(ctx, value)
 	if err != nil {

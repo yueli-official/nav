@@ -46,6 +46,9 @@ useSeoMeta({ description: "了解月离站群各个网站的用途，直达工�
         :result-count="searching ? results.length : undefined"
         @submit="resultList?.querySelector('a')?.focus()"
       />
+      <NuxtLink to="/submit" class="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+        <UIcon name="i-tabler-link" /> 推荐链接
+      </NuxtLink>
     </section>
 
     <section v-if="searching" class="space-y-3" aria-labelledby="results-title">
