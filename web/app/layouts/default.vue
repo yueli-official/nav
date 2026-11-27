@@ -14,15 +14,6 @@ const { data } = await useFetch<NavigationResponse>(
 );
 const { openSearch } = useNavigationSearch();
 
-function moveSpotlight(event: PointerEvent) {
-  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const card = (event.target as Element).closest<HTMLElement>("[data-spotlight]");
-  if (!card) return;
-  const bounds = card.getBoundingClientRect();
-  card.style.setProperty("--pointer-x", `${event.clientX - bounds.left}px`);
-  card.style.setProperty("--pointer-y", `${event.clientY - bounds.top}px`);
-}
-
 defineShortcuts({
   "/": { usingInput: false, handler: openSearch },
   meta_k: { usingInput: true, handler: openSearch },
@@ -31,7 +22,7 @@ defineShortcuts({
 </script>
 
 <template>
-  <div class="nav-public yueli-app-shell flex min-h-dvh flex-col text-default" @pointermove="moveSpotlight">
+  <div class="nav-public yueli-app-shell flex min-h-dvh flex-col text-default">
     <AppHeader
       :width-class="mainWidth"
       :brand-name="data?.site.name"

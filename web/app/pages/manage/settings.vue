@@ -10,11 +10,7 @@ import type {
   SiteProfileReplaceResult,
 } from "@yueli/site-profile/types";
 import { useActionFeedback } from "@yueli/ui/feedback";
-import {
-  SettingSection,
-  SettingsLayout,
-  SettingsSaveDock,
-} from "@yueli/ui/settings/pattern";
+import { AdminSettingsTemplate } from "@yueli/ui/templates";
 import { useVueSettingsWorkflow } from "@yueli/ui/settings/vue";
 import type { NavigationSettingsResponse } from "~/types/navigation";
 
@@ -28,30 +24,30 @@ const route = useRoute();
 const router = useRouter();
 type SectionKey = "site" | "search" | "footer";
 
-const section = ref<SectionKey>("site");
+const section = ref("site");
 const sections = [
   {
     key: "site",
     label: "品牌",
     icon: "i-tabler-compass",
     description: "导航名称、品牌短句与图标",
+    groups: [{ key: "site", title: "站点品牌" }],
   },
   {
     key: "search",
     label: "搜索",
     icon: "i-tabler-search",
     description: "设置搜索输入框的提示",
+    groups: [{ key: "search", title: "全局搜索" }],
   },
   {
     key: "footer",
     label: "页脚",
     icon: "i-tabler-layout-bottombar",
     description: "公开页面底部的品牌说明",
+    groups: [{ key: "footer", title: "页脚说明" }],
   },
 ] as const;
-const activeSection = computed(
-  () => sections.find((item) => item.key === section.value) ?? sections[0],
-);
 const profileForm = reactive<SiteProfile & {
   branding: { logoUrl?: string; faviconUrl?: string };
 }>({
@@ -92,12 +88,19 @@ const settingsState = useVueSettingsWorkflow({
     searchPlaceholder.value = snapshot.searchPlaceholder;
   },
 });
-useNavSettingsProtection(() => settingsState.dirty.value);
+const settingsTemplate = useTemplateRef("settings-template");
+useNavSettingsProtection(
+  () => settingsState.dirty.value,
+  () => settingsTemplate.value!.requestLeave(),
+);
 
 const { data, pending, error, refresh } = await useAsyncData(
   "nav-settings",
   () => call<NavigationSettingsResponse>("/api/v1/admin/nav/settings"),
   { server: false },
+);
+const pageState = computed(() =>
+  error.value ? "error" : pending.value || !profileEditor.value ? "loading" : "ready",
 );
 watch(
   data,
@@ -178,37 +181,48 @@ function discard() {
 </script>
 
 <template>
-  <ManagePage
-    id="settings"
-    title="站点设置"
-    icon="i-tabler-settings"
-    main-id="manage-main"
-    body-class="w-full"
+  <UForm
+    ref="settings-form"
+    :state="{ profile: profileForm, searchPlaceholder }"
+    class="contents"
+    @submit="save"
   >
-    <template #actions>
-      <UButton
-        to="/"
-        target="_blank"
-        color="neutral"
-        variant="soft"
-        icon="i-tabler-external-link"
-        label="查看公开站点"
-      />
-    </template>
-    <UForm
-      ref="settings-form"
-      :state="{ profile: profileForm, searchPlaceholder }"
-      class="contents"
-      @submit="save"
-    >
-      <ManageClientBoundary :rows="4">
-      <SettingsLayout
+    <ManageClientBoundary :rows="4">
+      <AdminSettingsTemplate
+        ref="settings-template"
         v-model:active-section="section"
-        :title="activeSection.label"
+        id="settings"
+        title="站点设置"
         :sections="sections"
         navigation-label="设置分区"
-        :show-header="false"
+        :state="pageState"
+        error-message="站点配置尚未初始化或服务不可用。"
+        :dirty="settingsState.dirty.value"
+        :status="saveStatus"
+        :save-error="saveError"
+        :disabled="!canManageSettings"
+        :save-messages="navSettingsSaveMessages"
+        :leave-messages="{
+          title: '有未保存的更改',
+          description: '离开后，当前页面的更改将丢失。',
+          stay: '继续编辑',
+          leave: '离开',
+        }"
+        @retry="refresh()"
+        @discard="discard"
+        @save="submitSettings"
       >
+        <template #actions>
+          <UButton
+            to="/"
+            target="_blank"
+            color="neutral"
+            variant="soft"
+            icon="i-tabler-external-link"
+            label="查看公开站点"
+          />
+        </template>
+
         <template #notice>
           <UAlert
             v-if="!canManageSettings"
@@ -218,158 +232,107 @@ function discard() {
             title="只读设置"
             description="只有 Nav 管理员可以修改公开站点设置。"
           />
+          <NavFailureDetails :feedback="saveFailure.feedback.value" />
         </template>
 
-        <SettingSection
-          v-if="pending"
-          title="正在加载设置"
-        >
-          <div class="grid gap-4" role="status" aria-label="正在加载设置">
-            <USkeleton class="h-9 w-full" />
-            <USkeleton class="h-9 w-full" />
-            <USkeleton class="h-24 w-full" />
-          </div>
-        </SettingSection>
+        <template #site>
+            <div class="grid gap-5">
+              <UFormField
+                name="name" :error="saveFailure.feedback.value?.fieldErrors.name?.join(' ')"
+                label="导航名称"
+                description="显示在公开页左上角，并作为页面标题的品牌名称。"
+                required
+              >
+                <UInput
+                  v-model="profileForm.identity.name"
+                  :disabled="!canManageSettings"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                name="title" :error="saveFailure.feedback.value?.fieldErrors.title?.join(' ')"
+                label="品牌短句"
+                description="显示在导航名称下方。"
+                required
+              >
+                <UInput
+                  v-model="profileForm.identity.tagline"
+                  :disabled="!canManageSettings"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                name="description" :error="saveFailure.feedback.value?.fieldErrors.description?.join(' ')"
+                label="站点描述"
+                description="用一句话说明本站收录的内容。"
+                required
+              >
+                <UTextarea
+                  v-model="profileForm.identity.description"
+                  :disabled="!canManageSettings"
+                  :rows="4"
+                  class="w-full"
+                />
+              </UFormField>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <UFormField name="logoUrl" label="网站 Logo" help="填写公开 HTTPS 图片地址，留空使用默认图标。" :error="saveFailure.feedback.value?.fieldErrors.logoUrl?.join(' ')">
+                  <UInput v-model="profileForm.branding.logoUrl" inputmode="url" :maxlength="2048" :disabled="!canManageSettings" class="w-full" />
+                </UFormField>
+                <UFormField name="faviconUrl" label="浏览器标签页图标" help="留空使用默认图标。" :error="saveFailure.feedback.value?.fieldErrors.faviconUrl?.join(' ')">
+                  <UInput v-model="profileForm.branding.faviconUrl" inputmode="url" :maxlength="2048" :disabled="!canManageSettings" class="w-full" />
+                </UFormField>
+              </div>
+            </div>
+        </template>
 
-        <UAlert
-          v-else-if="error"
-          color="error"
-          variant="subtle"
-          icon="i-tabler-alert-circle"
-          title="设置加载失败"
-          description="站点配置尚未初始化或服务不可用。"
-        >
-          <template #actions>
-            <UButton
-              color="error"
-              variant="soft"
-              icon="i-tabler-refresh"
-              label="重新加载"
-              @click="() => refresh()"
-            />
-          </template>
-        </UAlert>
+        <template #search>
+            <div class="grid gap-5">
+              <UFormField
+                name="searchPlaceholder" :error="saveFailure.feedback.value?.fieldErrors.searchPlaceholder?.join(' ')"
+                label="搜索提示文案"
+                description="建议说明可搜索的内容，不要重复写“点击搜索”。"
+                required
+              >
+                <UInput
+                  v-model="searchPlaceholder"
+                  :disabled="!canManageSettings"
+                  icon="i-tabler-search"
+                  class="w-full"
+                />
+              </UFormField>
+              <div
+                class="grid gap-3 rounded-xl border border-default bg-elevated/45 p-4 text-sm sm:grid-cols-2"
+              >
+                <div>
+                  <p class="font-medium text-highlighted">检索范围</p>
+                  <p class="mt-1 leading-6 text-muted">
+                    名称、描述、域名、分类、主题与标签
+                  </p>
+                </div>
+                <div>
+                  <p class="font-medium text-highlighted">快捷键</p>
+                  <p class="mt-1 leading-6 text-muted">/、Ctrl K 或 Command K</p>
+                </div>
+              </div>
+            </div>
+        </template>
 
-        <SettingSection
-          v-else-if="section === 'site'"
-          title="站点品牌"
-        >
-          <div class="grid gap-5">
+        <template #footer>
             <UFormField
-              name="name" :error="saveFailure.feedback.value?.fieldErrors.name?.join(' ')"
-              label="导航名称"
-              description="显示在公开页左上角，并作为页面标题的品牌名称。"
-              required
-            >
-              <UInput
-                v-model="profileForm.identity.name"
-                :disabled="!canManageSettings"
-                class="w-full"
-              />
-            </UFormField>
-            <UFormField
-              name="title" :error="saveFailure.feedback.value?.fieldErrors.title?.join(' ')"
-              label="品牌短句"
-              description="显示在导航名称下方。"
-              required
-            >
-              <UInput
-                v-model="profileForm.identity.tagline"
-                :disabled="!canManageSettings"
-                class="w-full"
-              />
-            </UFormField>
-            <UFormField
-              name="description" :error="saveFailure.feedback.value?.fieldErrors.description?.join(' ')"
-              label="站点描述"
-              description="用一句话说明本站收录的内容。"
+              name="footerTagline" :error="saveFailure.feedback.value?.fieldErrors.footerTagline?.join(' ')"
+              label="页脚标语"
+              description="显示在所有公开页面底部，建议控制在一句话以内。"
               required
             >
               <UTextarea
-                v-model="profileForm.identity.description"
+                v-model="profileForm.footer.tagline"
                 :disabled="!canManageSettings"
-                :rows="4"
+                :rows="3"
                 class="w-full"
               />
             </UFormField>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField name="logoUrl" label="网站 Logo" help="填写公开 HTTPS 图片地址，留空使用默认图标。" :error="saveFailure.feedback.value?.fieldErrors.logoUrl?.join(' ')">
-                <UInput v-model="profileForm.branding.logoUrl" inputmode="url" :maxlength="2048" :disabled="!canManageSettings" class="w-full" />
-              </UFormField>
-              <UFormField name="faviconUrl" label="浏览器标签页图标" help="留空使用默认图标。" :error="saveFailure.feedback.value?.fieldErrors.faviconUrl?.join(' ')">
-                <UInput v-model="profileForm.branding.faviconUrl" inputmode="url" :maxlength="2048" :disabled="!canManageSettings" class="w-full" />
-              </UFormField>
-            </div>
-          </div>
-        </SettingSection>
-
-        <SettingSection
-          v-else-if="section === 'search'"
-          title="全局搜索"
-        >
-          <div class="grid gap-5">
-            <UFormField
-              name="searchPlaceholder" :error="saveFailure.feedback.value?.fieldErrors.searchPlaceholder?.join(' ')"
-              label="搜索提示文案"
-              description="建议说明可搜索的内容，不要重复写“点击搜索”。"
-              required
-            >
-              <UInput
-                v-model="searchPlaceholder"
-                :disabled="!canManageSettings"
-                icon="i-tabler-search"
-                class="w-full"
-              />
-            </UFormField>
-            <div
-              class="grid gap-3 rounded-xl border border-default bg-elevated/45 p-4 text-sm sm:grid-cols-2"
-            >
-              <div>
-                <p class="font-medium text-highlighted">检索范围</p>
-                <p class="mt-1 leading-6 text-muted">
-                  名称、描述、域名、分类、主题与标签
-                </p>
-              </div>
-              <div>
-                <p class="font-medium text-highlighted">快捷键</p>
-                <p class="mt-1 leading-6 text-muted">/、Ctrl K 或 Command K</p>
-              </div>
-            </div>
-          </div>
-        </SettingSection>
-
-        <SettingSection
-          v-else
-          title="页脚说明"
-        >
-          <UFormField
-            name="footerTagline" :error="saveFailure.feedback.value?.fieldErrors.footerTagline?.join(' ')"
-            label="页脚标语"
-            description="显示在所有公开页面底部，建议控制在一句话以内。"
-            required
-          >
-            <UTextarea
-              v-model="profileForm.footer.tagline"
-              :disabled="!canManageSettings"
-              :rows="3"
-              class="w-full"
-            />
-          </UFormField>
-        </SettingSection>
-
-        <NavFailureDetails :feedback="saveFailure.feedback.value" />
-        <SettingsSaveDock
-          :dirty="settingsState.dirty.value"
-          :status="saveStatus"
-          :error="saveError"
-          :disabled="!canManageSettings"
-          :messages="navSettingsSaveMessages"
-          dock-class="lg:left-60"
-          @discard="discard"
-          @save="submitSettings"
-        />
-      </SettingsLayout>
-      </ManageClientBoundary>
-    </UForm>
-  </ManagePage>
+        </template>
+      </AdminSettingsTemplate>
+    </ManageClientBoundary>
+  </UForm>
 </template>

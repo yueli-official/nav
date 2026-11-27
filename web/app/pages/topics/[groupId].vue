@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CollectionPagination } from "@yueli/ui/collection/pattern";
+import { Pagination } from "@yueli/ui/base";
 import type {
   NavigationGroupResponse,
   NavigationResult,
@@ -159,7 +159,7 @@ useSeoMeta({
         v-if="totalPages > 1"
         class="flex justify-center border-t border-default pt-7"
       >
-        <CollectionPagination v-model="page" :total-pages="totalPages" />
+        <Pagination v-model:page="page" :total="data.total" :items-per-page="size" />
       </div>
     </template>
   </div>

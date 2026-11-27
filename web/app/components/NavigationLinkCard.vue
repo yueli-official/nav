@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Card } from "@yueli/ui/base";
 import { kindLabel } from "~/utils/navigation";
 import type { NavigationResult } from "~/types/navigation";
 
@@ -12,13 +13,18 @@ function recordClick() {
 </script>
 
 <template>
-  <NuxtLink
-    :to="entry.item.url"
-    external
+  <Card
+    as="a"
+    :href="entry.item.url"
     target="_blank"
     rel="noopener noreferrer"
-    data-spotlight
-    class="nav-link-card nav-spotlight group flex h-full min-w-0 flex-col rounded-xl border border-default bg-default p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    variant="outline"
+    appearance="gloss"
+    :effect="['spotlight', 'border']"
+    :motion="{ follow: true }"
+    motion-trigger="interaction"
+    :ui="{ body: 'p-4 sm:p-4' }"
+    class="group block h-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     @click="recordClick"
   >
     <div class="flex min-w-0 items-start gap-3">
@@ -82,5 +88,5 @@ function recordClick() {
       <UIcon :name="entry.categoryIcon" class="size-4" />
       {{ entry.categoryTitle }} / {{ entry.groupTitle }}
     </p>
-  </NuxtLink>
+  </Card>
 </template>

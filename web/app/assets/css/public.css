@@ -31,28 +31,8 @@
 .nav-discovery-title { letter-spacing: -0.04em; }
 .nav-discovery .nav-search { margin-top: 1.5rem; text-align: left; }
 
-.nav-link-card { background: var(--ui-bg); }
-
-.nav-spotlight { position: relative; isolation: isolate; overflow: hidden; }
-.nav-spotlight::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(22rem circle at var(--pointer-x, 50%) var(--pointer-y, 0%), color-mix(in srgb, var(--nav-accent) 14%, transparent), transparent 75%);
-  transition: opacity 200ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-public .nav-link-card:hover { transform: none; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .nav-discovery { animation: nav-arrive 450ms ease-out both; }
-  .nav-spotlight:hover::before { opacity: 1; }
 }
 
 @keyframes nav-arrive {

@@ -42,7 +42,9 @@ describe("instance-local authorization contracts", () => {
     ]);
     for (const [path, capability] of expectations) {
       const source = read(path);
-      expect(source).toContain("<ManagePage");
+      expect(source).toContain(
+        path.endsWith("/settings.vue") ? "<AdminSettingsTemplate" : "<ManagePage",
+      );
       expect(source).toContain(capability);
     }
   });

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { PageHeader } from "@yueli/ui/admin";
+import { AdminPageTemplate } from "@yueli/ui/templates";
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     id: string;
     title: string;
@@ -14,21 +14,18 @@ const props = withDefaults(
   { bodyClass: "", mainId: "manage-main" },
 );
 const slots = useSlots();
-const headingId = computed(() => `${props.id}-title`);
 </script>
 
 <template>
-  <section
+  <AdminPageTemplate
     v-bind="$attrs"
     :id="id"
-    :aria-labelledby="headingId"
-    class="min-w-0 space-y-5"
-    data-manage-page
+    :title="title"
+    :icon="icon || 'i-tabler-layout-grid'"
+    :body-class="bodyClass"
   >
-    <PageHeader :title="title" :icon="icon" :heading-id="headingId">
-      <template v-if="slots.tools" #tools><slot name="tools" /></template>
-      <template v-if="slots.actions" #actions><slot name="actions" /></template>
-    </PageHeader>
+    <template v-if="slots.tools" #tools><slot name="tools" /></template>
+    <template v-if="slots.actions" #actions><slot name="actions" /></template>
 
     <div
       v-if="slots.toolbar || slots['toolbar-left'] || slots['toolbar-right']"
@@ -44,7 +41,7 @@ const headingId = computed(() => `${props.id}-title`);
       </div>
     </div>
 
-    <div class="min-w-0" :class="bodyClass"><slot /></div>
-    <footer v-if="slots.footer"><slot name="footer" /></footer>
-  </section>
+    <slot />
+    <template v-if="slots.footer" #footer><slot name="footer" /></template>
+  </AdminPageTemplate>
 </template>

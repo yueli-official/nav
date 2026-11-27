@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Input } from "@yueli/ui/base";
 const { placeholder, resultCount } = defineProps<{
   placeholder: string;
   resultCount?: number;
@@ -28,7 +29,11 @@ defineExpose({ focus });
 
 <template>
   <div class="nav-search">
-    <UInput
+    <Input
+      appearance="crystal"
+      :effect="['focus', 'glow']"
+      :motion="{ feedback: true }"
+      motion-trigger="interaction"
       ref="search-input"
       v-model="query"
       :placeholder="placeholder"
@@ -38,7 +43,7 @@ defineExpose({ focus });
       aria-label="搜索站群入口"
       class="w-full"
       :ui="{
-        base: 'h-12 rounded-xl bg-default pl-11 pr-12 text-sm shadow-sm ring-1 ring-default focus-visible:ring-1 focus-visible:ring-primary',
+        base: 'h-12 rounded-xl pl-11 pr-12 text-sm',
         leadingIcon: 'ml-1 size-5 text-primary',
       }"
       @keydown.enter="submitSearch"
@@ -54,7 +59,7 @@ defineExpose({ focus });
           @click="clearSearch"
         />
       </template>
-    </UInput>
+    </Input>
     <p
       v-if="query.trim() && resultCount"
       class="mt-2 text-sm text-muted"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Modal } from "@yueli/ui/base";
 import { portalRecommendations } from "~/data/portal";
 
 defineProps<{ placeholder?: string }>();
@@ -27,7 +28,8 @@ async function openFirstResult() {
 </script>
 
 <template>
-  <UModal
+  <Modal
+    effect="surface"
     v-model:open="open"
     title="搜索站群入口"
     :ui="{ content: 'overflow-hidden sm:max-w-lg', body: 'p-0 sm:p-0' }"
@@ -56,5 +58,5 @@ async function openFirstResult() {
 
       <p class="border-t border-default px-4 py-2.5 text-xs text-muted">Enter 打开第一项</p>
     </template>
-  </UModal>
+  </Modal>
 </template>

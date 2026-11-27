@@ -1,6 +1,6 @@
 import { onMounted, onScopeDispose } from "vue";
 import { bindSettingsBeforeUnload } from "@yueli/ui/settings/browser";
-import type { SettingsSaveDockMessages } from "@yueli/ui/settings/pattern";
+import type { SettingsSaveDockMessages } from "@yueli/ui/templates";
 import { useSettingsLeaveGuard } from "@yueli/ui/settings/vue-router";
 
 export const navSettingsSaveMessages: SettingsSaveDockMessages = {
@@ -15,7 +15,10 @@ export const navSettingsSaveMessages: SettingsSaveDockMessages = {
   saveSuccess: "已保存",
 };
 
-export function useNavSettingsProtection(isDirty: () => boolean) {
+export function useNavSettingsProtection(
+  isDirty: () => boolean,
+  confirm: () => Promise<boolean>,
+) {
   let unbindBeforeUnload: (() => void) | undefined;
   onMounted(() => {
     unbindBeforeUnload = bindSettingsBeforeUnload({ isDirty });
@@ -23,6 +26,6 @@ export function useNavSettingsProtection(isDirty: () => boolean) {
   onScopeDispose(() => unbindBeforeUnload?.());
   useSettingsLeaveGuard({
     isDirty,
-    confirm: () => window.confirm("有未保存的更改，确定离开当前页面吗？"),
+    confirm,
   });
 }
