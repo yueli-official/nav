@@ -84,7 +84,7 @@ test("网站卡片和九宫格在窄屏、桌面与明暗主题可用", async ({
       await page.screenshot({ path: testInfo.outputPath(`portal-${width}-${theme}.png`), fullPage: true, animations: "disabled" });
     }
   }
-  await page.getByRole("button", { name: "月离网站" }).click();
+  await page.getByRole("button", { name: "快捷入口" }).click();
   const launcher = page.locator("[data-site-launcher]");
   await expect(launcher.getByRole("link", { name: "文档", exact: true })).toHaveAttribute("href", "https://docs.yuelili.com/");
   await page.keyboard.press("Escape");

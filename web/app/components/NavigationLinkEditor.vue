@@ -303,7 +303,8 @@ function closeDelete() {
                 idle-label="保存"
                 pending-label="保存中"
                 :success-label="link ? '已更新' : '已添加'"
-                error-label="重试保存"
+                class="justify-center"
+                error-label="失败"
               />
             </div>
           </div>
