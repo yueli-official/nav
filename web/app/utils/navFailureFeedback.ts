@@ -1,4 +1,4 @@
-import { resolveFailureFeedback, type ProblemParams } from "@yueli/http-runtime";
+import { resolveChineseFailureFeedback, type ProblemParams } from "@yueli/http-runtime";
 import { navFailurePresentation, type NavFailureCode } from "../generated/navFailure";
 
 const messages: Record<NavFailureCode, string> = {
@@ -24,7 +24,7 @@ const violations: Record<string, string> = {
 function resolveText(code: string, params: ProblemParams) {
  if (Object.hasOwn(navFailurePresentation, code)) return { message: messages[code as NavFailureCode] };
  if (code === "common.validation_failed") return { message: messages["nav.invalid_input"] };
- if (code === "common.internal") return { message: "服务暂时无法完成操作，请稍后重试。" };
+
  if (code === "common.rate_limited") return { message: "操作过于频繁，请稍后重试。" };
  if (code.startsWith("validation.")) {
   const rule = code.slice(11);
@@ -35,7 +35,7 @@ function resolveText(code: string, params: ProblemParams) {
  return undefined;
 }
 export function navFailureFeedback(error: unknown, fallback: string, fields?: Readonly<Record<string, string>>) {
- return resolveFailureFeedback(error, { fallback, fields, resolveText });
+ return resolveChineseFailureFeedback(error, { fallback, fields, resolveText });
 }
 export function navFailureMessage(error: unknown, fallback: string) {
  const feedback = navFailureFeedback(error, fallback);

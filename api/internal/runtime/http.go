@@ -16,10 +16,11 @@ const defaultRateLimitPerMinute = 600
 
 func MustAPIMiddleware(limiter *ratelimit.Limiter) *goframeapi.Middleware {
 	options := goframeapi.Options{
-		TraceHeader: traceHeader,
-		RateLimited: naverr.DescriptorRateLimited,
-		Validation:  naverr.DescriptorValidation,
-		Internal:    naverr.DescriptorInternal,
+		DiagnosticService: "nav",
+		TraceHeader:       traceHeader,
+		RateLimited:       naverr.DescriptorRateLimited,
+		Validation:        naverr.DescriptorValidation,
+		Internal:          naverr.DescriptorInternal,
 	}
 	if limiter != nil {
 		options.Limiter = limiter

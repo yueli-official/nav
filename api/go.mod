@@ -2,7 +2,7 @@ module github.com/yueli-official/nav/api
 
 go 1.26.0
 
-toolchain go1.26.10
+toolchain go1.27.4
 
 require (
 	github.com/go-jose/go-jose/v4 v4.1.6
@@ -48,7 +48,7 @@ require (
 	github.com/olekukonko/ll v0.0.9 // indirect
 	github.com/olekukonko/tablewriter v1.1.0 // indirect
 	github.com/rivo/uniseg v0.2.0 // indirect
-	github.com/yueli-official/foundation/go v0.5.1
+	github.com/yueli-official/foundation/go v0.5.2-0.20261129174313-78ce81713dfa
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/otel v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.44.0
