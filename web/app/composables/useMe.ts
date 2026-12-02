@@ -1,3 +1,4 @@
+import type { ApiFailure } from "@yueli/http-runtime";
 import type { NavMeView } from "~/types/navigation";
 import {
   hasNavManagementAccess,
@@ -15,6 +16,7 @@ export type NavAccessStatus =
 interface NavAccessError {
   message: string;
   correlationId?: string;
+  failure?: ApiFailure;
 }
 
 interface NavAccessSnapshot {
@@ -27,7 +29,7 @@ interface NavAccessSnapshot {
 
 function toAccessError(failure: unknown): NavAccessError {
   const feedback = navFailureFeedback(failure, "本站权限状态暂时不可用，请稍后重试。");
-  return { message: feedback.message, correlationId: feedback.technical.traceId };
+  return { message: feedback.message, correlationId: feedback.technical.traceId, failure: feedback.failure };
 }
 
 // Effective access comes from this Nav instance, never Identity role claims

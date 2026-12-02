@@ -3,7 +3,7 @@ import { navFailurePresentation, type NavFailureCode } from "../generated/navFai
 
 const messages: Record<NavFailureCode, string> = {
  "nav.not_found": "请求的内容不存在或已被删除。",
- "nav.forbidden": "你没有执行此操作的权限。",
+ "nav.forbidden": "当前账号没有此权限，请切换至已获授权的账号或联系本站管理员。",
  "nav.conflict": "当前内容存在关联或已被其他操作修改，请刷新后检查。",
  "nav.not_initialized": "站点配置尚未就绪，请联系管理员。",
  "nav.authorization_unavailable": "权限服务暂时不可用，请稍后重试。",

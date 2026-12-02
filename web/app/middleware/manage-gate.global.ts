@@ -1,35 +1,42 @@
-export default defineNuxtRouteMiddleware(async (to) => {
+import requireAuth from "@yueli/identity-nuxt/app/middleware/auth";
+
+export default defineNuxtRouteMiddleware(async (to, from) => {
   if (!to.path.startsWith("/manage")) return;
-  const { user, refresh, login } = useAuth();
-  if (!user.value) await refresh();
-  if (!user.value) return login(to.fullPath);
+  try {
+    const redirect = await requireAuth(to, from);
+    if (redirect !== undefined) return redirect;
+  } catch (cause) {
+    const error = createError<{ returnTo?: string }>(cause as Error);
+    error.data = { ...error.data, returnTo: to.fullPath };
+    error.fatal = true;
+    throw error;
+  }
+  const { user } = useAuth();
   const {
     canManage,
     accessStatus,
     accessSubject,
+    accessError,
     refresh: refreshMe,
   } = useMe();
   if (
-    accessSubject.value !== user.value.sub ||
+    accessSubject.value !== user.value?.sub ||
     !accessStatus.value.startsWith("ready_")
   ) {
     await refreshMe();
   }
   if (canManage.value) return;
   if (accessStatus.value === "error") {
-    return showError({
-      statusCode: 503,
-      statusMessage: "本站权限状态暂时不可用，请重试。",
+    const failure = accessError.value?.failure;
+    throw createError({
+      statusCode: failure?.kind === "remote" ? failure.status : 503,
+      fatal: true,
+      data: { failure, returnTo: to.fullPath },
     });
   }
-  if (accessStatus.value === "suspended") {
-    return showError({
-      statusCode: 403,
-      statusMessage: "本站成员资格已暂停，无法进入控制台。",
-    });
-  }
-  return showError({
+  throw createError({
     statusCode: 403,
-    statusMessage: "当前账户没有本站控制台权限。",
+    fatal: true,
+    data: { suspended: accessStatus.value === "suspended" },
   });
 });
