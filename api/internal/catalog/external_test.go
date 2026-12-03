@@ -86,7 +86,7 @@ func TestFaviconMissQueuesFetchAndSubsequentReadsUsePersistentCache(t *testing.T
 	}))
 	defer server.Close()
 	store := &fakeStore{links: []*model.Link{{ID: "cached-icon", URL: server.URL, Status: StatusPublished}}}
-	service := New(store, Site{})
+	service := New(store)
 	service.faviconClient = server.Client()
 	var queued func()
 	service.faviconRunner = func(task func()) { queued = task }
@@ -125,7 +125,7 @@ func TestFaviconServesLastKnownGoodWhileFailedRefreshBacksOff(t *testing.T) {
 			},
 		},
 	}
-	service := New(store, Site{})
+	service := New(store)
 	service.faviconClient = server.Client()
 	service.faviconNow = func() time.Time { return now }
 	var queued func()
@@ -149,7 +149,7 @@ func TestFaviconNegativeCachePreventsRepeatedRefreshUntilBackoffExpires(t *testi
 	defer server.Close()
 	now := time.Date(2026, 8, 9, 12, 0, 0, 0, time.UTC)
 	store := &fakeStore{links: []*model.Link{{ID: "missing-icon", URL: server.URL, Status: StatusPublished}}}
-	service := New(store, Site{})
+	service := New(store)
 	service.faviconClient = server.Client()
 	service.faviconNow = func() time.Time { return now }
 	var queued func()

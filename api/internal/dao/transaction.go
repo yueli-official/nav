@@ -61,30 +61,3 @@ WHERE id = 1 AND runtime_revision = ?
 		return hook(ctx, tx.GetSqlTX())
 	})
 }
-
-func (p *PG) CutoverSiteSettingsWithHook(
-	ctx context.Context,
-	searchPlaceholder string,
-	hook TransactionHook,
-) error {
-	return p.db.Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
-		if _, err := tx.Ctx(ctx).Exec(`
-INSERT INTO nav_site_settings (
-    id, name, title, description, search_placeholder, footer_tagline, runtime_revision, updated_at
-) VALUES (1, NULL, NULL, NULL, ?, NULL, 1, now())
-ON CONFLICT (id) DO UPDATE SET
-    name = NULL,
-    title = NULL,
-    description = NULL,
-    search_placeholder = EXCLUDED.search_placeholder,
-    footer_tagline = NULL,
-    updated_at = now()
-`, strings.TrimSpace(searchPlaceholder)); err != nil {
-			return err
-		}
-		if hook == nil {
-			return nil
-		}
-		return hook(ctx, tx.GetSqlTX())
-	})
-}

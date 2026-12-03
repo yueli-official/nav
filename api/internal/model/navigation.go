@@ -20,15 +20,6 @@ type SiteSettings struct {
 	RuntimeRevision   uint64 `json:"runtimeRevision" orm:"runtime_revision"`
 }
 
-type LegacySiteSettings struct {
-	Name              string
-	Title             string
-	Description       string
-	SearchPlaceholder string
-	RuntimeRevision   uint64
-	FooterTagline     string
-}
-
 type Group struct {
 	ID          string `json:"id" orm:"id"`
 	CategoryID  string `json:"categoryId" orm:"category_id"`
@@ -38,6 +29,7 @@ type Group struct {
 }
 
 type Link struct {
+	SubmittedForReview  bool        `json:"-" orm:"submitted_for_review"`
 	ID                  string      `json:"id" orm:"id"`
 	CategoryID          string      `json:"categoryId" orm:"category_id"`
 	GroupID             string      `json:"groupId" orm:"group_id"`

@@ -2,6 +2,7 @@
   "schemaVersion": "http.yueli.dev/operation-errors/v1",
   "namespace": "nav",
   "operations": {
+    "POST /api/v1/internal/notification-eligibility": ["common.unauthorized", "common.forbidden", "common.validation_failed", "common.rate_limited", "common.internal"],
     "GET /api/v1/nav/submission-policy": ["nav.authorization_unavailable"],
     "POST /api/v1/nav/submissions": ["nav.authorization_unavailable", "nav.forbidden", "nav.invalid_input", "nav.membership_unavailable", "nav.membership_suspended", "nav.not_found", "nav.conflict", "common.rate_limited"],
     "PUT /api/v1/admin/nav/submission-policy": ["nav.authorization_unavailable", "nav.forbidden", "nav.invalid_input", "nav.membership_unavailable", "nav.membership_suspended", "nav.site_profile_revision_conflict"],

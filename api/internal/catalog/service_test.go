@@ -168,7 +168,7 @@ func (f *fakeStore) UpdateLinkCheckExempt(_ context.Context, id string, exempt b
 	return false, nil
 }
 
-func (f *fakeStore) InsertLink(_ context.Context, link *model.Link) error {
+func (f *fakeStore) InsertLinkWithHook(_ context.Context, link *model.Link, _ dao.TransactionHook) error {
 	f.links = append(f.links, link)
 	return nil
 }
@@ -194,7 +194,9 @@ func (f *fakeStore) DeleteTag(context.Context, string) (int, error)             
 func (f *fakeStore) SiteSettings(context.Context) (*model.SiteSettings, error) {
 	return f.settings, nil
 }
-func (f *fakeStore) UpsertSiteSettings(context.Context, *model.SiteSettings) error { return nil }
+func (f *fakeStore) SaveSiteSettingsWithHook(context.Context, string, uint64, dao.TransactionHook) error {
+	panic("unexpected site settings write")
+}
 
 func (f *fakeStore) FaviconByLinkID(_ context.Context, id string) (*model.FaviconCache, error) {
 	f.faviconMu.Lock()
@@ -221,7 +223,7 @@ func (f *fakeStore) UpsertFavicon(_ context.Context, value *model.FaviconCache) 
 }
 
 func TestSettingsRequiresProvisionedConfiguration(t *testing.T) {
-	service := New(&fakeStore{}, Site{Name: "compiled fallback must not be used"})
+	service := New(&fakeStore{})
 	service.SetSiteProfile(navprofile.NewMemory())
 	_, err := service.PublicSite(context.Background())
 	mapped, ok, resolveErr := problem.FromError(naverr.MapCause(err), "test-trace")
@@ -232,7 +234,7 @@ func TestSettingsRequiresProvisionedConfiguration(t *testing.T) {
 
 func TestBulkLinksReportsMissingIDs(t *testing.T) {
 	store := &fakeStore{existing: map[string]bool{"present": true}}
-	result, err := New(store, Site{}).BulkLinks(context.Background(), []string{"present", "missing"}, "publish")
+	result, err := New(store).BulkLinks(context.Background(), []string{"present", "missing"}, "publish")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +251,7 @@ func TestRunChecksCapsConcurrency(t *testing.T) {
 		store.links = append(store.links, &model.Link{ID: ids[index], URL: "https://example.com"})
 	}
 	checker := &countingChecker{}
-	service := New(store, Site{})
+	service := New(store)
 	service.checker = checker
 	results, err := service.RunChecks(context.Background(), ids)
 	if err != nil {
@@ -266,7 +268,7 @@ func TestRunChecksSkipsHealthCheckExemptLinks(t *testing.T) {
 		{ID: "region-blocked", URL: "https://example.com/blocked", HealthCheckExempt: true},
 	}}
 	checker := &countingChecker{}
-	service := New(store, Site{})
+	service := New(store)
 	service.checker = checker
 
 	results, err := service.RunChecks(context.Background(), []string{"check-me", "region-blocked"})
@@ -286,7 +288,7 @@ func TestSetHealthCheckExemptionPersistsWithoutClearingLastResult(t *testing.T) 
 		ID: "region-blocked", URL: "https://example.com/blocked",
 		HealthStatus: "timeout", HealthError: "request timed out",
 	}}}
-	service := New(store, Site{})
+	service := New(store)
 
 	link, err := service.SetHealthCheckExemption(context.Background(), "region-blocked", true)
 	if err != nil {
@@ -303,7 +305,7 @@ func TestRunChecksRejectsMoreThanFiftySelectedIDs(t *testing.T) {
 		ids[index] = fmt.Sprintf("link-%02d", index)
 	}
 
-	_, err := New(&fakeStore{}, Site{}).RunChecks(context.Background(), ids)
+	_, err := New(&fakeStore{}).RunChecks(context.Background(), ids)
 	if err == nil {
 		t.Fatal("expected more than 50 selected ids to be rejected")
 	}
@@ -314,7 +316,7 @@ func TestRunFilteredChecksChecksEveryMatchingLink(t *testing.T) {
 	for index := range 72 {
 		store.links = append(store.links, &model.Link{ID: fmt.Sprintf("link-%02d", index), URL: "https://example.com"})
 	}
-	service := New(store, Site{})
+	service := New(store)
 	service.checker = &countingChecker{}
 
 	results, err := service.RunFilteredChecks(context.Background(), dao.LinkFilter{
@@ -334,7 +336,7 @@ func TestRunFilteredChecksChecksEveryMatchingLink(t *testing.T) {
 func TestStartFilteredCheckJobReturnsImmediatelyAndSurvivesRequestCancellation(t *testing.T) {
 	store := &fakeStore{links: []*model.Link{{ID: "slow", URL: "https://example.com"}}}
 	checker := newBlockingChecker()
-	service := New(store, Site{})
+	service := New(store)
 	service.checker = checker
 	requestCtx, cancelRequest := context.WithCancel(context.Background())
 
@@ -378,7 +380,7 @@ func TestStartFilteredCheckJobReturnsImmediatelyAndSurvivesRequestCancellation(t
 func TestStartCheckJobReusesActiveJob(t *testing.T) {
 	store := &fakeStore{links: []*model.Link{{ID: "slow", URL: "https://example.com"}}}
 	checker := newBlockingChecker()
-	service := New(store, Site{})
+	service := New(store)
 	service.checker = checker
 	t.Cleanup(func() {
 		select {
@@ -407,7 +409,7 @@ func TestCheckJobReportsIncrementalProgress(t *testing.T) {
 		{ID: "two", URL: "https://example.com/two"},
 	}}
 	checker := &steppingChecker{started: make(chan struct{}, 2), release: make(chan struct{}, 2)}
-	service := New(store, Site{})
+	service := New(store)
 	service.checker = checker
 
 	job, _, err := service.StartFilteredCheckJob(context.Background(), dao.LinkFilter{})
@@ -469,7 +471,7 @@ func waitForCheckJobProgress(t *testing.T, service *Service, id string, complete
 
 func TestCreateLinkNormalizesInput(t *testing.T) {
 	store := &fakeStore{}
-	service := New(store, Site{Name: "Nav"})
+	service := New(store)
 	link, err := service.CreateLink(context.Background(), LinkInput{
 		CategoryID:  "develop",
 		GroupID:     "references",
@@ -479,7 +481,7 @@ func TestCreateLinkNormalizesInput(t *testing.T) {
 		Tags:        []string{"Web", "web", " CSS "},
 		Kind:        "reference",
 		Status:      "published",
-	})
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -489,7 +491,7 @@ func TestCreateLinkNormalizesInput(t *testing.T) {
 }
 
 func TestCreateLinkRejectsInvalidGroup(t *testing.T) {
-	service := New(&fakeStore{}, Site{Name: "Nav"})
+	service := New(&fakeStore{})
 	_, err := service.CreateLink(context.Background(), LinkInput{
 		CategoryID:  "ai",
 		GroupID:     "references",
@@ -497,14 +499,14 @@ func TestCreateLinkRejectsInvalidGroup(t *testing.T) {
 		URL:         "https://example.com/",
 		Description: "Example",
 		Kind:        "official",
-	})
+	}, nil)
 	if err == nil {
 		t.Fatal("expected invalid group error")
 	}
 }
 
 func TestCreateLinkRejectsUnsafeURL(t *testing.T) {
-	service := New(&fakeStore{}, Site{Name: "Nav"})
+	service := New(&fakeStore{})
 	_, err := service.CreateLink(context.Background(), LinkInput{
 		CategoryID:  "develop",
 		GroupID:     "references",
@@ -512,7 +514,7 @@ func TestCreateLinkRejectsUnsafeURL(t *testing.T) {
 		URL:         "javascript:alert(1)",
 		Description: "Unsafe",
 		Kind:        "tool",
-	})
+	}, nil)
 	if err == nil {
 		t.Fatal("expected invalid URL error")
 	}
@@ -526,7 +528,7 @@ func TestCreateLinkRejectsUnsafeURL(t *testing.T) {
 }
 
 func TestCreateCategoryRejectsIconOutsideClientBundleContract(t *testing.T) {
-	_, err := New(&fakeStore{}, Site{}).CreateCategory(context.Background(), model.Category{
+	_, err := New(&fakeStore{}).CreateCategory(context.Background(), model.Category{
 		Title: "Unbundled icon",
 		Icon:  "i-tabler-brand-github",
 	})

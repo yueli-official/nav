@@ -466,10 +466,11 @@ func (c *Admin) AdminCreateLink(ctx context.Context, req *v1.AdminCreateLinkReq)
 	if err != nil {
 		return nil, naverr.AuthorizationUnavailable()
 	}
-	if err := checkSubmissionQuota(ctx, service, value.SubmitterSub, policy.DailyLimit(false, administrator)); err != nil {
+	quota, err := submissionQuota(value.SubmitterSub, policy.DailyLimit(false, administrator))
+	if err != nil {
 		return nil, err
 	}
-	link, err := c.service.CreateLink(ctx, value)
+	link, err := c.service.CreateLink(ctx, value, quota)
 	if err != nil {
 		return nil, err
 	}

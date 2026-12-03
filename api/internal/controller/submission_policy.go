@@ -2,7 +2,9 @@ package controller
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"github.com/yueli-official/nav/api/internal/dao"
 	"net/http"
 
 	foundationauth "github.com/yueli-official/foundation/go/auth"
@@ -72,13 +74,14 @@ func (c *Submissions) SubmitLink(ctx context.Context, req *v1.SubmitLinkReq) (*v
 	if err != nil {
 		return nil, err
 	}
-	if err := checkSubmissionQuota(ctx, service, actor, policy.DailyLimit(guest, administrator)); err != nil {
+	quota, err := submissionQuota(actor, policy.DailyLimit(guest, administrator))
+	if err != nil {
 		return nil, err
 	}
 	link, err := c.service.CreateLink(ctx, catalog.LinkInput{
 		CategoryID: group.Category.ID, GroupID: group.Group.ID, Title: req.Title,
-		URL: req.URL, Description: req.Description, Kind: "reference", Status: "draft", SubmitterSub: actor,
-	})
+		URL: req.URL, Description: req.Description, SubmittedForReview: true, Kind: "reference", Status: "draft", SubmitterSub: actor,
+	}, quota)
 	if err != nil {
 		return nil, err
 	}
@@ -89,20 +92,22 @@ func (c *Submissions) SubmitLink(ctx context.Context, req *v1.SubmitLinkReq) (*v
 	return &v1.SubmitLinkRes{ID: link.ID}, nil
 }
 
-func checkSubmissionQuota(ctx context.Context, service *navauthz.Service, actor string, limit int) error {
+func submissionQuota(actor string, limit int) (dao.TransactionHook, error) {
 	if limit == 0 {
-		return naverr.Forbidden()
+		return nil, naverr.Forbidden()
 	}
-	allowed, err := service.ConsumeSubmissionQuota(ctx, actor, limit)
-	if err != nil {
-		return naverr.AuthorizationUnavailable()
-	}
-	if allowed {
-		return nil
-	}
-	limited, err := problem.NewError(naverr.DescriptorRateLimited, nil)
-	if err != nil {
-		return err
-	}
-	return limited
+	return func(ctx context.Context, tx *sql.Tx) error {
+		var allowed bool
+		if err := tx.QueryRowContext(ctx, "SELECT consume_submission_quota($1, $2)", actor, limit).Scan(&allowed); err != nil {
+			return naverr.AuthorizationUnavailable()
+		}
+		if allowed {
+			return nil
+		}
+		limited, err := problem.NewError(naverr.DescriptorRateLimited, nil)
+		if err != nil {
+			return err
+		}
+		return limited
+	}, nil
 }

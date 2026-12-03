@@ -2,6 +2,7 @@ package server
 
 import (
 	"github.com/gogf/gf/v2/net/ghttp"
+	"github.com/yueli-official/notification/review"
 
 	foundationauth "github.com/yueli-official/foundation/go/auth"
 	goframeauth "github.com/yueli-official/foundation/go/goframe/auth"
@@ -14,6 +15,7 @@ import (
 )
 
 type Deps struct {
+	ReviewQueue      *review.Queue
 	Verifier         *foundationauth.Verifier
 	PersonalVerifier *foundationauth.PersonalTokenVerifier
 	PersonalSite     string
@@ -72,6 +74,7 @@ func Configure(server *ghttp.Server, deps Deps) {
 		middlewares = append(middlewares, controller.AuthorizationMiddleware(deps.Authorization), controller.MembershipMiddleware(deps.Membership, deps.Authorization, true))
 		group.Middleware(middlewares...)
 		group.Bind(controller.NewAuthorization())
+		group.Bind(&review.Controller{Queue: deps.ReviewQueue})
 		group.Bind(controller.NewAdmin(deps.Catalog))
 		if deps.Traffic != nil {
 			group.Bind(&controller.TrafficAdmin{Service: deps.Traffic})

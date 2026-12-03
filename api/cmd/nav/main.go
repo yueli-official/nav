@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"github.com/yueli-official/notification/review"
 	"net/http"
 	"time"
 
@@ -39,7 +41,7 @@ func main() {
 
 	httpServer := g.Server()
 	if runtime.OpenAPIRequested() {
-		openAPICatalog := catalog.New(nil, siteMeta("月离导航"))
+		openAPICatalog := catalog.New(nil)
 		openAPICatalog.SetSiteProfile(navprofile.NewMemory())
 		server.Configure(httpServer, server.Deps{Catalog: openAPICatalog, Traffic: &navtraffic.Service{}})
 		if handled, exportErr := runtime.ExportOpenAPIIfRequested(httpServer); handled {
@@ -50,7 +52,7 @@ func main() {
 		}
 	}
 
-	service := catalog.New(dao.NewPG(g.DB()), siteMeta(appconfig.SiteBrand(ctx)))
+	service := catalog.New(dao.NewPG(g.DB()))
 	profileDB, err := runtime.OpenDefaultPostgres(ctx)
 	if err != nil {
 		panic(err)
@@ -71,7 +73,7 @@ func main() {
 		panic(err)
 	}
 	service.SetSiteProfile(profiles)
-	if err := service.EnsureSiteProfile(ctx); err != nil {
+	if _, err := service.PublicSite(ctx); err != nil {
 		panic(err)
 	}
 	definition, err := authorization.Compile(navauthz.Definition())
@@ -103,6 +105,15 @@ func main() {
 		panic(err)
 	}
 	authorizationService := navauthz.New(authz, profileDB)
+	reviewQueue, err := review.New(profileDB, authz, "nav", "nav:"+appconfig.SiteSlug(ctx))
+	if err != nil {
+		panic(err)
+	}
+	if reviewQueue != nil {
+		reviewCtx, stopReviews := context.WithCancel(ctx)
+		defer stopReviews()
+		go reviewQueue.Run(reviewCtx)
+	}
 	membershipService := navmember.New(profileDB, identityclient.NewHTTP(
 		appconfig.IdentityBaseURL(ctx),
 		runtime.TelemetryHTTPClient(&http.Client{Timeout: 2 * time.Second}),
@@ -132,20 +143,10 @@ func main() {
 		}
 	}
 
-	server.Configure(httpServer, server.Deps{
+	server.Configure(httpServer, server.Deps{ReviewQueue: reviewQueue,
 		Verifier: verifier, PersonalVerifier: personalVerifier, PersonalSite: personalToken.SiteID,
 		Catalog: service, Traffic: navtraffic.New(trafficStore, trafficCatalog), Authorization: authorizationService, Membership: membershipService,
 	})
 	g.Log().Info(ctx, "nav service starting")
 	httpServer.Run()
-}
-
-func siteMeta(brand string) catalog.Site {
-	return catalog.Site{
-		Name:              brand,
-		Title:             "把常用互联网，整理成工作台",
-		Description:       "为创作者与开发者整理的精选互联网入口，按任务浏览，也可以直接搜索名称、标签和域名。",
-		SearchPlaceholder: "搜索工具、文档、社区或关键词",
-		FooterTagline:     "月离导航，持续整理值得回访的互联网入口。",
-	}
 }

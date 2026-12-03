@@ -709,6 +709,23 @@
       ]
     },
     {
+      "id": "nav.post.api.v1.internal.notification-eligibility",
+      "method": "POST",
+      "path": "/api/v1/internal/notification-eligibility",
+      "success": {
+        "status": 200,
+        "kind": "resource",
+        "schemaRef": "#/components/schemas/github.com.yueli-official.notification.review.EligibilityRes"
+      },
+      "errors": [
+        "common.unauthorized",
+        "common.forbidden",
+        "common.validation_failed",
+        "common.rate_limited",
+        "common.internal"
+      ]
+    },
+    {
       "id": "nav.post.api.v1.nav.links.by-id.click",
       "method": "POST",
       "path": "/api/v1/nav/links/{id}/click",

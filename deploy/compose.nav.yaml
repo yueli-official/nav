@@ -68,6 +68,12 @@ services:
       target: runtime
     restart: unless-stopped
     environment:
+      REVIEW_NOTIFICATION_URL: ${NAV_REVIEW_NOTIFICATION_URL:-}
+      REVIEW_TOKEN_URL: ${NAV_REVIEW_TOKEN_URL:-}
+      REVIEW_CLIENT_ID: ${NAV_REVIEW_CLIENT_ID:-}
+      REVIEW_CLIENT_SECRET: ${NAV_REVIEW_CLIENT_SECRET:-}
+      REVIEW_GUARD_CLIENT: ${NAV_REVIEW_GUARD_CLIENT:-}
+      REVIEW_TARGETS: ${NAV_REVIEW_TARGETS:-}
       TRAFFIC_COLLECTOR_URL: http://platform-traffic:8096
       TRAFFIC_WRITE_TOKEN: ${TRAFFIC_WRITE_TOKEN:?set TRAFFIC_WRITE_TOKEN}
       GF_GCFG_FILE: /app/manifest/config/config.example.yaml

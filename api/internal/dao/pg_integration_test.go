@@ -184,7 +184,7 @@ func TestPGLinkRoundTrip(t *testing.T) {
 	if err != nil || settings == nil || settings.SearchPlaceholder == "" {
 		t.Fatalf("site settings=%#v err=%v", settings, err)
 	}
-	if err := store.UpsertSiteSettings(ctx, settings); err != nil {
+	if err := store.SaveSiteSettingsWithHook(ctx, settings.SearchPlaceholder, settings.RuntimeRevision, nil); err != nil {
 		t.Fatal(err)
 	}
 }

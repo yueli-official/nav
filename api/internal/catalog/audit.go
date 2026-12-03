@@ -14,7 +14,6 @@ import (
 )
 
 type auditedStore interface {
-	InsertLinkWithHook(context.Context, *model.Link, dao.TransactionHook) error
 	UpdateLinkWithHook(context.Context, *model.Link, dao.TransactionHook) (bool, error)
 	DeleteLinkWithHook(context.Context, string, dao.TransactionHook) (bool, error)
 	BulkUpdateLinksWithHook(context.Context, []string, string, dao.TransactionHook) (int, error)

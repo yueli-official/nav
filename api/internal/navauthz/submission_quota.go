@@ -24,15 +24,6 @@ func (service *Service) SubmissionAdministrator(ctx context.Context) (bool, erro
 	return decision.Allowed, err
 }
 
-func (service *Service) ConsumeSubmissionQuota(ctx context.Context, actor string, limit int) (bool, error) {
-	if service == nil || service.db == nil {
-		return false, fmt.Errorf("submission quota database is unavailable")
-	}
-	var allowed bool
-	err := service.db.QueryRowContext(ctx, "SELECT consume_submission_quota($1, $2)", actor, limit).Scan(&allowed)
-	return allowed, err
-}
-
 type SubmissionPolicy struct {
 	Mode            string `json:"mode"`
 	GuestDailyLimit int    `json:"guestDailyLimit"`

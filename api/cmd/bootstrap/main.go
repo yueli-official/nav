@@ -10,26 +10,9 @@ import (
 	"strings"
 
 	_ "github.com/lib/pq"
-)
 
-const initialSiteSettings = `
-INSERT INTO nav_site_settings (
-	id,
-	name,
-	title,
-	description,
-	search_placeholder,
-	footer_tagline
+	"github.com/yueli-official/nav/api/internal/navprofile"
 )
-VALUES (
-	1,
-	'月离导航',
-	'把常用互联网，整理成工作台',
-	'按任务浏览，也可以直接搜索名称、标签和域名。',
-	'搜索工具、文档、社区或关键词',
-	'月离导航，持续整理值得回访的互联网入口。'
-)
-ON CONFLICT (id) DO NOTHING`
 
 func main() {
 	databaseURL := strings.TrimSpace(os.Getenv("NAV_DATABASE_URL"))
@@ -46,7 +29,7 @@ func main() {
 	if err := database.PingContext(ctx); err != nil {
 		fail("connect database: %v", err)
 	}
-	if _, err := database.ExecContext(ctx, initialSiteSettings); err != nil {
+	if err := navprofile.Bootstrap(ctx, database); err != nil {
 		fail("install initial site settings: %v", err)
 	}
 	fmt.Println("Nav initial site records are ready")

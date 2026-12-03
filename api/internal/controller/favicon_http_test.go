@@ -32,7 +32,7 @@ func TestFaviconConditionalResponseHasNoJSONBody(t *testing.T) {
 	middleware := runtime.MustAPIMiddleware(nil)
 	server.Group("/", func(group *ghttp.RouterGroup) {
 		group.Middleware(middleware.Handle, CauseMappingMiddleware)
-		group.Bind(NewPublic(catalog.New(faviconStore{}, catalog.Site{})))
+		group.Bind(NewPublic(catalog.New(faviconStore{})))
 	})
 	if err := server.Start(); err != nil {
 		t.Fatal(err)
