@@ -389,7 +389,7 @@ async function setMemberStatus(nextStatus: "active" | "suspended") {
                 <div class="flex flex-wrap items-center gap-2">
                   <UBadge
                     :label="member.status === 'active' ? '正常' : '已暂停'"
-                    :color="member.status === 'active' ? 'success' : 'warning'"
+                    :color="member.status === 'active' ? 'neutral' : 'warning'"
                     :icon="member.status === 'active' ? 'i-tabler-user-check' : 'i-tabler-user-pause'"
                     variant="subtle"
                   />
@@ -495,7 +495,7 @@ async function setMemberStatus(nextStatus: "active" | "suspended") {
               <h2 id="member-relation-title" class="text-sm font-semibold text-highlighted">Nav 成员关系</h2>
               <UBadge
                 :label="selected.status === 'active' ? '正常' : '已暂停'"
-                :color="selected.status === 'active' ? 'success' : 'warning'"
+                :color="selected.status === 'active' ? 'neutral' : 'warning'"
                 variant="subtle"
               />
             </div>

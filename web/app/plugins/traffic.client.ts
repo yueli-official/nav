@@ -1,3 +1,4 @@
+import { trafficReferrer } from "@yueli/traffic-nuxt/referrer";
 import { createBrowserUUID } from "@yueli/nuxt-runtime/runtime";
 
 const visitorStorageKey = "nav-visitor-v1";
@@ -23,7 +24,7 @@ export default defineNuxtPlugin((app) => {
   function record() {
     const path = router.currentRoute.value.path.replace(/\/$/, "") || "/";
     if (path === previousPath) return;
-    const referrer = previousPath ? "internal" : document.referrer ? new URL(document.referrer).hostname : "";
+    const referrer = previousPath ? "internal" : trafficReferrer(document.referrer, window.location.href);
     previousPath = path;
     if (error.value || (path !== "/" && !/^\/categories\/[^/]+$/.test(path))) return;
     const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
