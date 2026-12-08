@@ -65,7 +65,7 @@ const panelState = computed<CollectionPanelState>(() =>
   error.value ? "error" : pending.value ? "loading" : "ready",
 );
 const messages = computed<CollectionPanelMessages>(() => ({
-  searchPlaceholder: "搜索标签名称…",
+  searchPlaceholder: "标签名称",
   searchAction: "搜索",
   filtersAction: "筛选",
   activeFilters: (count) => `筛选（${count}）`,
@@ -85,7 +85,6 @@ const messages = computed<CollectionPanelMessages>(() => ({
   showing: (first, last, count) => `显示 ${first}–${last}，共 ${count} 个`,
   pageSize: "每页",
   pageSizeControl: "每页标签数量",
-  pageSizeOption: (value) => `${value} 个`,
 }));
 const tagKey = (tag: NavigationTag) => tag.name;
 const tagLabel = (tag: NavigationTag) => tag.name;

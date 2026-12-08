@@ -124,7 +124,7 @@ const panelState = computed<CollectionPanelState>(() =>
   error.value ? "error" : pending.value ? "loading" : "ready",
 );
 const messages = computed<CollectionPanelMessages>(() => ({
-  searchPlaceholder: "搜索显示名、账号或用户键…",
+  searchPlaceholder: "显示名、账号或用户键",
   searchAction: "搜索",
   filtersAction: "筛选",
   activeFilters: (count) => `筛选（${count}）`,
@@ -148,7 +148,6 @@ const messages = computed<CollectionPanelMessages>(() => ({
   showing: (first, last, count) => `显示 ${first}–${last}，共 ${count} 位`,
   pageSize: "每页",
   pageSizeControl: "每页成员数量",
-  pageSizeOption: (value) => `${value} 位`,
 }));
 const pageSizes = [15, 30, 50] as const;
 const exactTimeFormatter = new Intl.DateTimeFormat("zh-CN", {

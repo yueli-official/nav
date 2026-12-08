@@ -215,7 +215,7 @@ async function remove() {
       <CollectionHeaderTools
         v-model:search="search"
         label="分类与主题搜索"
-        search-placeholder="搜索分类、主题或描述…"
+        search-placeholder="分类、主题或描述"
       />
       <UAlert
         v-if="error"

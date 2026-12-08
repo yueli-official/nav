@@ -140,7 +140,7 @@ const panelState = computed<CollectionPanelState>(() =>
   error.value ? "error" : pending.value ? "loading" : "ready",
 );
 const messages = computed<CollectionPanelMessages>(() => ({
-  searchPlaceholder: "搜索站点名称、地址或描述…",
+  searchPlaceholder: "站点名称、地址或描述",
   searchAction: "搜索",
   filtersAction: "筛选",
   activeFilters: (count) => `筛选（${count}）`,
@@ -162,7 +162,6 @@ const messages = computed<CollectionPanelMessages>(() => ({
   showing: (first, last, count) => `显示 ${first}–${last}，共 ${count} 个`,
   pageSize: "每页",
   pageSizeControl: "每页检查数量",
-  pageSizeOption: (value) => `${value} 个`,
 }));
 const pageIds = computed(() =>
   links.value.filter((link) => !link.healthCheckExempt).map((link) => link.id),

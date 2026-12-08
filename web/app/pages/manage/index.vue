@@ -397,7 +397,7 @@ function changeControl(id: string, value: CollectionControlValue) {
     direction.value = value as LinkDirection;
 }
 const messages: CollectionPanelMessages = {
-  searchPlaceholder: "搜索名称、网址或简介…",
+  searchPlaceholder: "名称、网址或简介",
   searchAction: "搜索",
   filtersAction: "筛选",
   activeFilters: (count) => `筛选（${count}）`,
@@ -415,7 +415,6 @@ const messages: CollectionPanelMessages = {
   showing: (first, last, count) => `显示 ${first}–${last}，共 ${count} 个`,
   pageSize: "每页",
   pageSizeControl: "每页站点数量",
-  pageSizeOption: (value) => `${value} 个`,
 };
 const panelState = computed<CollectionPanelState>(() =>
   linkCollection.value.issue
