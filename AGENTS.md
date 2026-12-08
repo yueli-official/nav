@@ -1,6 +1,8 @@
 # Repository instructions
 AGENTS version: 1.0.2
 
+手工安装前端依赖前，在相邻 Workspace 执行 `./yl.ps1 frontend sync --local nav` 准备共享源码。隔离构建和独立项目接入见[站群开发流程](../workspace/docs/source-workflow.md)。
+
 通用约束遵循用户级根 AGENTS.md；本文件只保留本仓库职责和入口。
 
 - 本仓库拥有导航目录、分类及其外站信息；保留实际生产旧实现与新版代码的边界，不因依赖升级自动替换线上实现。

@@ -13,3 +13,9 @@ web/playwright-report/
 
 /flightdeck/
 /web/.task/
+
+# Generated from Workspace source pins
+/web/vendor/source/
+/web/vendor/source-policy.json
+/web/vendor/verify-source.mjs
+/.yl-tools/
