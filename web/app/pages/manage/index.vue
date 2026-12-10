@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createAdminFilterMetrics } from "@yueli/ui/templates";
 import { navBatchFailureMessage, type NavBatchFailure } from '~/utils/navFailureFeedback';
 
 const actionFailure = useNavFailure();
@@ -309,16 +310,29 @@ function replaceSelection(ids: readonly string[]) {
   linkWorkflow.clearSelection();
   for (const id of ids) linkWorkflow.toggleKey(id);
 }
+const listMetrics = computed(() => createAdminFilterMetrics(
+  [
+    { key: "", label: "全部站点", icon: "i-tabler-world-www", count: counts.value.all },
+    { key: "published", label: "已发布", icon: "i-tabler-circle-check", tone: "success", count: counts.value.published },
+    { key: "draft", label: "草稿", icon: "i-tabler-file", count: counts.value.draft },
+    { key: "archived", label: "归档", icon: "i-tabler-archive", tone: "neutral", count: counts.value.archived },
+  ],
+  status.value,
+  value => { status.value = value; },
+  { loading: panelState.value === "loading", failed: panelState.value === "error", disabled: batchBusy.value },
+));
+
 const statusItems = computed(() => [
-  { value: ALL, label: `全部 · ${counts.value.all}` },
-  { value: "published", label: `已发布 · ${counts.value.published}` },
-  { value: "draft", label: `草稿 · ${counts.value.draft}` },
-  { value: "archived", label: `归档 · ${counts.value.archived}` },
+  { value: ALL, selectedLabel: "全部", label: `全部 · ${counts.value.all}` },
+  { value: "published", selectedLabel: "已发布", label: `已发布 · ${counts.value.published}` },
+  { value: "draft", selectedLabel: "草稿", label: `草稿 · ${counts.value.draft}` },
+  { value: "archived", selectedLabel: "归档", label: `归档 · ${counts.value.archived}` },
 ]);
 const controls = computed<CollectionControl[]>(() => [
   {
     kind: "select",
     id: "status",
+    defaultValue: ALL,
     label: "状态",
     value: status.value || ALL,
     options: statusItems.value,
@@ -327,6 +341,7 @@ const controls = computed<CollectionControl[]>(() => [
   {
     kind: "select",
     id: "category",
+    defaultValue: ALL,
     label: "分类",
     value: categoryId.value,
     options: categoryItems.value,
@@ -337,6 +352,7 @@ const controls = computed<CollectionControl[]>(() => [
   {
     kind: "select",
     id: "group",
+    defaultValue: ALL,
     label: "主题",
     value: groupId.value,
     options: groupItems.value,
@@ -347,6 +363,7 @@ const controls = computed<CollectionControl[]>(() => [
   {
     kind: "select",
     id: "tag",
+    defaultValue: ALL,
     label: "标签",
     value: tag.value,
     options: tagItems.value,
@@ -485,14 +502,12 @@ async function executeBatch() {
 
 <template>
   <ManagePage
-    id="links"
+    id="links" :metrics="listMetrics"
     title="站点链接"
-    description="搜索、筛选并维护导航入口；审核动作与内容维护相互独立。"
     icon="i-tabler-world-www"
     main-id="manage-main"
     body-class="flex min-h-0 w-full flex-col gap-5"
   >
-    <template #tools><ManageOverviewArtwork class="hidden h-24 w-36 text-primary lg:block" /></template>
 
     <NavFailureDetails :feedback="actionFailure.feedback.value" />
       <template #actions>
