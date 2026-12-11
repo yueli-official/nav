@@ -326,18 +326,6 @@ async function setMemberStatus(nextStatus: "active" | "suspended") {
           @page-change="page = $event"
           @page-size-change="changePageSize"
         >
-
-
-          <template #view>
-            <UButton
-              icon="i-tabler-refresh"
-              color="neutral"
-              variant="outline"
-              size="xs"
-              aria-label="刷新成员列表"
-              @click="refresh()"
-            />
-          </template>
         <template #columns>
             <div
               class="hidden grid-cols-[minmax(15rem,1.2fr)_minmax(12rem,0.8fr)_minmax(16rem,1fr)_auto] gap-4 md:grid"

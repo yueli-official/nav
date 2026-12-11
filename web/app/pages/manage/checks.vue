@@ -564,18 +564,6 @@ async function runChecks(scope: "filtered" | "selected", ids: string[] = []) {
           @page-change="page = $event"
           @page-size-change="changePageSize"
         >
-
-
-          <template #view>
-            <UButton
-              icon="i-tabler-refresh"
-              color="neutral"
-              variant="outline"
-              size="xs"
-              aria-label="刷新检查结果"
-              @click="refresh()"
-            />
-          </template>
         <template #columns>
             <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
               <span>站点与地址</span>
