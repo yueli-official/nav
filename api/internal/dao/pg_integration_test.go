@@ -1,45 +1,44 @@
 package dao_test
 
-// Link DAO round-trip against a provisioned Nav PostgreSQL database. Skipped
-// unless NAV_PG_HOST is set:
-//
-//	NAV_PG_HOST=192.168.5.5 NAV_PG_USER=postgres NAV_PG_PASS=postgres \
-//	  go test -run TestPGLinkRoundTrip ./products/nav/api/internal/dao/...
-
 import (
-	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	_ "github.com/gogf/gf/contrib/drivers/pgsql/v2"
-	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/yueli-official/foundation/go/identifier"
 	"github.com/yueli-official/nav/api/internal/dao"
 	"github.com/yueli-official/nav/api/internal/model"
+	"github.com/yueli-official/nav/api/internal/navprofile"
+	"github.com/yueli-official/nav/api/internal/testsupport"
 )
 
 func TestPGLinkRoundTrip(t *testing.T) {
-	host := os.Getenv("NAV_PG_HOST")
-	if host == "" {
-		t.Skip("set NAV_PG_HOST to run the Nav DAO integration test")
-	}
-	db, err := gdb.New(gdb.ConfigNode{
-		Type: "pgsql",
-		Host: host,
-		Port: envOr("NAV_PG_PORT", "5432"),
-		User: envOr("NAV_PG_USER", "postgres"),
-		Pass: os.Getenv("NAV_PG_PASS"),
-		Name: envOr("NAV_PG_DATABASE", "nav_yueli"),
-	})
+	db := testsupport.Database(t, "NAV_PG")
+	raw, err := db.Master()
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	ctx := context.Background()
+	ctx := t.Context()
+	files, err := filepath.Glob("../../manifest/sql/migrations/*.up.sql")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("find Nav migrations: %v", err)
+	}
+	for _, file := range files {
+		migration, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := raw.ExecContext(ctx, string(migration)); err != nil {
+			t.Fatalf("apply %s: %v", filepath.Base(file), err)
+		}
+	}
+	if err := navprofile.Bootstrap(ctx, raw); err != nil {
+		t.Fatal(err)
+	}
 	store := dao.NewPG(db)
 	id := "integration-" + identifier.MustNew().String()
 	tagOriginal := "integration-tag-" + identifier.MustNew().String()
@@ -50,7 +49,6 @@ func TestPGLinkRoundTrip(t *testing.T) {
 		Description: "Exercises GoFrame JSONB persistence", Tags: []string{tagOriginal, "JSONB"},
 		Keywords: []string{"round-trip"}, Kind: "reference", Status: "draft", SortOrder: 999,
 	}
-	defer func() { _, _ = store.DeleteLink(ctx, id) }()
 
 	if err := store.InsertLink(ctx, link); err != nil {
 		t.Fatal(err)
@@ -136,12 +134,6 @@ func TestPGLinkRoundTrip(t *testing.T) {
 	categoryTarget := &model.Category{ID: "integration-category-" + identifier.MustNew().String(), Title: "Integration target category", Icon: "i-tabler-folder", SortOrder: 999}
 	group := &model.Group{ID: "integration-group-" + identifier.MustNew().String(), CategoryID: category.ID, Title: "Integration group", SortOrder: 999}
 	groupLink := &model.Link{ID: "integration-group-link-" + identifier.MustNew().String(), CategoryID: category.ID, GroupID: group.ID, Title: "Group move fixture", URL: "https://example.com/group-move", Description: "Verifies deferred topic moves", Kind: "reference", Status: "draft"}
-	defer func() {
-		_, _ = store.DeleteLink(ctx, groupLink.ID)
-		_, _ = store.DeleteGroup(ctx, group.ID)
-		_, _ = store.DeleteCategory(ctx, category.ID)
-		_, _ = store.DeleteCategory(ctx, categoryTarget.ID)
-	}()
 	if err := store.InsertCategory(ctx, category); err != nil {
 		t.Fatal(err)
 	}
@@ -187,11 +179,4 @@ func TestPGLinkRoundTrip(t *testing.T) {
 	if err := store.SaveSiteSettingsWithHook(ctx, settings.SearchPlaceholder, settings.RuntimeRevision, nil); err != nil {
 		t.Fatal(err)
 	}
-}
-
-func envOr(key, fallback string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return fallback
 }

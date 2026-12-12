@@ -68,7 +68,7 @@ attach 模式不会创建、重启或关闭外部 Identity。
 
 ## 工具链与验证
 
-- Go `1.25.12`
+- Go `1.26`（`api/go.mod` 指定工具链 `go1.27.4`）
 - Node.js `24.18.x`
 - pnpm `10.28.x`
 
@@ -79,5 +79,8 @@ cd web
 corepack pnpm install --ignore-workspace --frozen-lockfile
 ```
 
-代码测试、类型检查、生产构建、容器和 Compose 验证由本仓库 CI 自持。当前迁移阶段按统一安排暂不执行；
-等所有消费者迁完后再一次性进行端到端验收。
+在 `api/` 执行 `go test -race ./...` 和 `go vet ./...`。链接读写测试需同时指定
+`NAV_PG_HOST` 和 `NAV_PG_DATABASE`，站点设置测试使用 `NAV_SITE_PROFILE_PG_HOST` 和
+`NAV_SITE_PROFILE_PG_DATABASE`。连接端口、用户和密码分别用同前缀的 `_PORT`、`_USER`、`_PASS`。
+测试账号需能创建 schema，每个用例在独立 schema 中操作并在结束时回收。
+类型检查、生产构建、容器和 Compose 验证由本仓库 CI 维护，迁移阶段仍按原安排在消费者迁完后统一验收。

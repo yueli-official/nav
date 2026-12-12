@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/yueli-official/notification/review"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -109,11 +110,6 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	if reviewQueue != nil {
-		reviewCtx, stopReviews := context.WithCancel(ctx)
-		defer stopReviews()
-		go reviewQueue.Run(reviewCtx)
-	}
 	membershipService := navmember.New(profileDB, identityclient.NewHTTP(
 		appconfig.IdentityBaseURL(ctx),
 		runtime.TelemetryHTTPClient(&http.Client{Timeout: 2 * time.Second}),
@@ -147,6 +143,13 @@ func main() {
 		Verifier: verifier, PersonalVerifier: personalVerifier, PersonalSite: personalToken.SiteID,
 		Catalog: service, Traffic: navtraffic.New(trafficStore, trafficCatalog), Authorization: authorizationService, Membership: membershipService,
 	})
+	if reviewQueue != nil {
+		workerCtx, stopWorkers := context.WithCancel(ctx)
+		var workers sync.WaitGroup
+		defer workers.Wait()
+		defer stopWorkers()
+		workers.Go(func() { reviewQueue.Run(workerCtx) })
+	}
 	g.Log().Info(ctx, "nav service starting")
 	httpServer.Run()
 }

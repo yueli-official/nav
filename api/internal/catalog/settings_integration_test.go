@@ -2,59 +2,22 @@ package catalog
 
 import (
 	"context"
-	"database/sql"
-	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
-
-	_ "github.com/gogf/gf/contrib/drivers/pgsql/v2"
-	"github.com/gogf/gf/v2/database/gdb"
-	_ "github.com/lib/pq"
 
 	"github.com/yueli-official/nav/api/internal/dao"
 	"github.com/yueli-official/nav/api/internal/navprofile"
+	"github.com/yueli-official/nav/api/internal/testsupport"
 )
 
 func TestSiteProfileBootstrapAndDowngradeProjection(t *testing.T) {
-	host := os.Getenv("NAV_SITE_PROFILE_PG_HOST")
-	database := os.Getenv("NAV_SITE_PROFILE_PG_DATABASE")
-	if host == "" || database == "" {
-		t.Skip("set NAV_SITE_PROFILE_PG_HOST and NAV_SITE_PROFILE_PG_DATABASE")
-	}
-	port := navTestEnvOr("NAV_SITE_PROFILE_PG_PORT", "5432")
-	user := navTestEnvOr("NAV_SITE_PROFILE_PG_USER", "postgres")
-	password := os.Getenv("NAV_SITE_PROFILE_PG_PASS")
-	schema := fmt.Sprintf("nav_profile_test_%x", time.Now().UnixNano())
-	gfdb, err := gdb.New(gdb.ConfigNode{
-		Type: "pgsql", Host: host, Port: port, User: user, Pass: password, Name: database, Namespace: schema,
-	})
+	gfdb := testsupport.Database(t, "NAV_SITE_PROFILE_PG")
+	sqldb, err := gfdb.Master()
 	if err != nil {
 		t.Fatal(err)
 	}
-	dsn := (&url.URL{
-		Scheme: "postgres", User: url.UserPassword(user, password),
-		Host: fmt.Sprintf("%s:%s", host, port), Path: database,
-		RawQuery: "sslmode=disable&search_path=" + schema,
-	}).String()
-	sqldb, err := sql.Open("postgres", dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = sqldb.Close() })
-
-	ctx := context.Background()
-	if _, err := sqldb.ExecContext(ctx, "CREATE SCHEMA "+schema); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		_ = gfdb.Close(ctx)
-		if _, err := sqldb.ExecContext(ctx, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
-			t.Error(err)
-		}
-	})
+	ctx := t.Context()
 	migration := func(name string) string {
 		t.Helper()
 		raw, err := os.ReadFile(filepath.Join("..", "..", "manifest", "sql", "migrations", name+".sql"))
@@ -135,11 +98,4 @@ SELECT description FROM nav_site_settings WHERE id = 1
 	if restoredDescription != "站点说明" {
 		t.Fatalf("downgrade description = %q", restoredDescription)
 	}
-}
-
-func navTestEnvOr(key, fallback string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return fallback
 }
