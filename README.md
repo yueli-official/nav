@@ -68,7 +68,7 @@ attach 模式不会创建、重启或关闭外部 Identity。
 
 ## 工具链与验证
 
-- Go `1.26`（`api/go.mod` 指定工具链 `go1.27.4`）
+- Go，最低版本和工具链见 [api/go.mod](api/go.mod)
 - Node.js `24.18.x`
 - pnpm `10.28.x`
 
