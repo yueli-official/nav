@@ -16,6 +16,7 @@ interface PortalSite {
 }
 
 export interface PortalEntry {
+  faviconRevision?: string;
   id?: string;
   title: string;
   site: string;
@@ -41,7 +42,7 @@ const siteDefinitions: PortalSite[] = [
     id: "blog",
     name: "月离博客",
     url: "https://cg.yuelili.com/",
-    logo: "https://cg.yuelili.com/favicon.ico?v=20260929",
+    logo: "https://cg.yuelili.com/favicon.svg",
     description: "阅读面向后期创作者的 AE 教程、效果拆解和工作流经验。可以跟着系列从头学，也可以直接查某个效果的做法。",
     links: [
       { title: "找 AE 教程", path: "/search?q=AE", action: "阅读教程", icon: "i-tabler-sparkles", keywords: "After Effects AfterEffects Adobe 动效 合成" },

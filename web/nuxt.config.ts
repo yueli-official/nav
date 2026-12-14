@@ -80,12 +80,11 @@ export default defineNuxtConfig({
   },
   css: ["~/assets/css/main.css"],
   routeRules: {
-    "/": { ssr: false },
     "/api/v1/site/branding": {
       headers: { "access-control-allow-origin": "*" },
     },
   },
-  colorMode: { preference: "dark", fallback: "dark" },
+  colorMode: { preference: "system", fallback: "light" },
   app: {
     head: {
       link: [

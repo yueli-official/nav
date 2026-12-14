@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import type { NavigationResponse } from "~/types/navigation";
 
-const route = useRoute();
-const mainWidth = computed(
-  () =>
-    PAGE_WIDTHS[(route.meta.width as PageWidth) ?? "full"] ?? PAGE_WIDTHS.full,
-);
-const { data } = await useFetch<NavigationResponse>(
-  "/api/navigation",
-  {
-    key: "navigation-catalog",
-  },
-);
+const { data, error, refresh, status } = await useFetch<NavigationResponse>("/api/navigation", {
+  key: "navigation-catalog",
+});
+const loading = useMinimumLoading(computed(() => status.value === "pending"));
 const { openSearch } = useNavigationSearch();
 
 defineShortcuts({
@@ -22,30 +15,22 @@ defineShortcuts({
 </script>
 
 <template>
-  <div class="nav-public yueli-app-shell flex min-h-dvh flex-col text-default">
-    <AppHeader
-      :width-class="mainWidth"
-      :brand-name="data?.site.name"
-      :brand-logo-url="data?.site.logoUrl"
-    />
+  <div class="nav-public">
+    <AppHeader :brand-name="data?.site.name" :brand-logo-url="data?.site.logoUrl" />
     <NavigationSearchDialog :placeholder="data?.site.searchPlaceholder" />
-    <main
-      id="public-main"
-      tabindex="-1"
-      class="mx-auto w-full flex-1 px-4 pb-16 pt-6 outline-none sm:px-6 sm:pt-8 lg:px-8"
-      :class="mainWidth"
-    >
-      <slot />
+    <main id="public-main" tabindex="-1" class="min-w-0 flex-1 outline-none">
+      <div v-if="loading || error" class="nav-wrap nav-body">
+        <NavigationSkeleton v-if="loading" />
+        <UAlert v-else title="网站目录加载失败" color="error" variant="soft" icon="i-tabler-alert-circle">
+          <template #actions><UButton color="neutral" variant="outline" label="重新加载" @click="refresh()" /></template>
+        </UAlert>
+      </div>
+      <slot v-else />
     </main>
-    <footer
-      v-if="data?.site.footerTagline"
-      class="border-t border-default bg-default/80 dark:bg-[var(--yueli-surface-region)]"
-    >
-      <div
-        class="mx-auto flex w-full flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
-        :class="mainWidth"
-      >
-        <p>{{ data?.site.footerTagline }}</p>
+    <footer class="nav-footer">
+      <div class="nav-wrap">
+        <span>{{ data?.site.footerTagline }}</span>
+        <NuxtLink to="/submit"><UIcon name="i-tabler-link" />推荐链接</NuxtLink>
       </div>
     </footer>
   </div>

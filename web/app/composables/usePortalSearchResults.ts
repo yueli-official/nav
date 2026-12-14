@@ -9,6 +9,7 @@ export function usePortalSearchResults(query: Ref<string>) {
     if (!query.value.trim()) return [];
     const entries = searchNavigation(catalog.value, query.value).map((result) => ({
       id: result.item.id,
+      faviconRevision: result.item.faviconRevision,
       title: result.item.title,
       site: result.groupTitle,
       url: result.item.url,
