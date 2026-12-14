@@ -26,11 +26,12 @@ useSeoMeta({
     <header class="nav-banner">
       <div class="nav-wrap">
         <nav class="nav-crumbs" aria-label="面包屑">
-          <NuxtLink to="/#categories">月离站群</NuxtLink>
+          <NuxtLink to="/#categories">网站导航</NuxtLink>
           <UIcon name="i-tabler-chevron-right" />分类
         </nav>
         <h1><UIcon :name="category.icon" />{{ category.title }}</h1>
         <p v-if="category.description">{{ category.description }}</p>
+        <NavigationDrawing motif="layers" />
       </div>
     </header>
     <div class="nav-wrap nav-body">

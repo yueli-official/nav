@@ -54,6 +54,7 @@ async function submit() {
         </nav>
         <h1>推荐一个网站</h1>
         <p>告诉大家，这个网站能帮你做什么。</p>
+        <NavigationDrawing motif="route" />
       </div>
     </header>
     <div class="nav-wrap nav-body">

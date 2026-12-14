@@ -77,6 +77,7 @@ useSeoMeta({
         </nav>
         <h1 v-if="data"><UIcon :name="data.category.icon" />{{ data.group.title }}</h1>
         <p v-if="data?.group.description">{{ data.group.description }}</p>
+        <NavigationDrawing motif="orbit" />
       </div>
     </header>
     <div class="nav-wrap nav-body">

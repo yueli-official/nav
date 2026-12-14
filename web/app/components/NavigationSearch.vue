@@ -28,7 +28,7 @@ defineExpose({ focus });
       :placeholder="placeholder"
       autocomplete="off"
       enterkeyhint="search"
-      aria-label="搜索站群入口"
+      aria-label="搜索网站"
       @compositionstart="composing = true"
       @compositionend="composing = false"
     />

@@ -7,6 +7,22 @@ const props = defineProps<{
   selectedGroup?: string;
 }>();
 const layout = useNavigationView();
+const directory = useTemplateRef("directory");
+
+// 切换排列方式时，让正在浏览的标题或网站留在原处。
+watch(layout, async () => {
+  const root = directory.value;
+  const edge = root?.querySelector(".nav-toolbar")?.getBoundingClientRect().bottom;
+  if (!root || edge === undefined) return;
+  const anchor = Array.from(root.querySelectorAll(".nav-block-top, .nav-card"))
+    .find(item => item.getBoundingClientRect().top >= edge);
+  if (!anchor) return;
+  const top = anchor.getBoundingClientRect().top;
+  if (top >= window.innerHeight) return;
+  await nextTick();
+  window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
+});
+
 const categories = computed(() => publishedNavigationCategories(props.catalog.categories));
 const sections = computed(() => {
   const list = props.current ? [props.current] : categories.value;
@@ -21,8 +37,8 @@ const sections = computed(() => {
 </script>
 
 <template>
-  <div class="nav-directory">
-    <CategoryRail :categories="categories" :count="catalog.stats.linkCount" :current="current" />
+  <div ref="directory" class="nav-directory">
+    <DirectoryToolbar :categories="categories" :count="catalog.stats.linkCount" :current="current" />
     <div class="nav-collection">
       <nav v-if="current" class="nav-topic-filter" aria-label="主题导航">
         <NuxtLink :to="{ path: $route.path }" :class="{ selected: !selectedGroup }">全部主题</NuxtLink>
@@ -33,7 +49,7 @@ const sections = computed(() => {
         >{{ group.title }}</NuxtLink>
       </nav>
       <section
-        v-for="({ group, items }, index) in sections"
+        v-for="{ group, items } in sections"
         :id="`topic-${group.id}`" :key="group.id"
         class="nav-block" :aria-labelledby="`label-${group.id}`"
       >
@@ -44,7 +60,6 @@ const sections = computed(() => {
             </NuxtLink>
           </h2>
           <span class="nav-count">{{ group.linkCount }} 个网站</span>
-          <NavigationViewToggle v-if="index === 0" />
         </div>
         <div v-if="items.length" class="nav-grid" :class="{ 'is-list': layout === 'list' }">
           <NavigationLinkCard v-for="entry in items" :key="entry.item.id" :entry="entry" />

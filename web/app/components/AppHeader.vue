@@ -75,7 +75,6 @@ if (import.meta.client) {
   );
 }
 const { loggedIn: headerLoggedIn } = useAuth();
-const route = useRoute();
 </script>
 
 <template>
@@ -85,11 +84,6 @@ const route = useRoute();
         <img :src="brandLogoUrl || '/favicon.svg'" alt="" width="34" height="34" />
         <span>{{ brandName || brand }}</span>
       </NuxtLink>
-
-      <nav aria-label="主导航" class="nav-menu">
-        <NuxtLink to="/#categories" :class="{ current: route.path !== '/submit' && route.hash !== '#sites' }">网站导航</NuxtLink>
-        <NuxtLink to="/#sites" :class="{ current: route.hash === '#sites' }">月离站群</NuxtLink>
-      </nav>
 
       <div class="nav-actions">
         <NuxtLink to="/submit" class="nav-suggest" aria-label="推荐链接">

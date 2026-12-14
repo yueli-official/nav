@@ -1,45 +1,65 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type APIRequestContext } from "@playwright/test";
 import type { NavigationResponse } from "../../app/types/navigation";
 
-test("网站卡片提供站点主页和快速入口，搜索直达站群功能", async ({ page }) => {
-  await page.goto("/");
-  const browse = page.getByRole("region", { name: "月离站群" });
-  const software = browse.getByRole("article", { name: "月离软件" });
-  await expect(software.getByRole("link", { name: /月离软件/ })).toHaveAttribute("href", "https://apps.yuelili.com/");
-  await expect(software.getByRole("link", { name: "软件目录" })).toHaveAttribute("href", "https://apps.yuelili.com/software");
-  const docs = browse.getByRole("article", { name: "月离文档" });
-  await expect(docs.getByRole("link", { name: "Premiere 脚本开发" })).toHaveAttribute("href", "https://docs.yuelili.com/pr-scripting");
+async function loadDirectory(request: APIRequestContext) {
+  const response = await request.get("/api/navigation");
+  expect(response.ok()).toBeTruthy();
+  const catalog = await response.json() as NavigationResponse;
+  const category = catalog.categories.find(category => category.groups.some(group => group.items.length));
+  const group = category?.groups.find(group => group.items.length);
+  const item = group?.items[0];
+  if (!category || !group || !item) throw new Error("公开目录需要至少一个已收录网站的主题");
+  const items = catalog.categories.flatMap(category => category.groups.flatMap(group => group.items));
+  const popular = items.filter(item => item.clickCount > 0).sort((a, b) => b.clickCount - a.clickCount)[0];
+  return { category, group, item, popular };
+}
 
-  const search = page.getByRole("textbox", { name: "搜索站群入口" });
-  await search.fill("ＰＤＦ");
-  const pdf = page.getByRole("region", { name: "搜索结果" }).getByRole("link", { name: /PDF 工具/ });
-  await expect(pdf).toHaveAttribute("href", "https://apps.yuelili.com/software/pdfcraft");
-  await search.dispatchEvent("keydown", { key: "Enter", isComposing: true });
-  await expect(search).toBeFocused();
+test("首页和分类页搜索目录网站，键盘直达并记录点击", async ({ page, request }) => {
+  const { category, item, popular } = await loadDirectory(request);
+  await page.goto("/");
+  const directory = page.getByRole("region", { name: "网站目录" });
+  await expect(directory.getByRole("link").filter({ has: page.getByText(item.title, { exact: true }) }).first()).toHaveAttribute("href", item.url);
+  const search = page.getByRole("textbox", { name: "搜索网站" });
+  await search.fill(item.title);
+  const results = page.getByRole("region", { name: "搜索结果" });
+  const first = results.getByRole("link").first();
+  await expect(first).toHaveAttribute("href", item.url);
+  await search.dispatchEvent("compositionstart");
   await search.press("Enter");
-  await expect(pdf).toBeFocused();
-  await search.fill("不存在的入口abcdef");
-  await expect(page.getByText(/没有匹配的入口/)).toBeVisible();
+  await expect(search).toBeFocused();
+  await search.dispatchEvent("compositionend");
+  await search.press("Enter");
+  await expect(first).toBeFocused();
+  await search.fill("不存在的网站abcdef");
+  await expect(results.getByRole("status")).toBeVisible();
   await page.getByRole("button", { name: "清空搜索" }).click();
   await expect(search).toBeFocused();
-  await expect(docs.getByRole("link", { name: "Premiere 脚本开发" })).toBeVisible();
+  await expect(directory).toBeVisible();
 
+  await page.goto(`/categories/${encodeURIComponent(category.id)}`, { waitUntil: "networkidle" });
   await page.keyboard.press("Control+k");
-  const dialog = page.getByRole("dialog", { name: "搜索站群入口" });
+  const dialog = page.getByRole("dialog", { name: "搜索网站" });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("textbox").fill("分享代码");
-  await expect(dialog.getByRole("link", { name: /分享代码和文本/ })).toHaveAttribute("href", "https://paste.yuelili.com/");
-  await page.route("https://paste.yuelili.com/", (route) => route.fulfill({ body: "Paste" }));
+  const links = dialog.getByRole("link");
+  if (popular) await expect(links.first()).toHaveAttribute("href", popular.url);
+  else await expect(links).toHaveCount(0);
+
+  const fullWidthURL = item.url.replace(/[!-~]/g, char => String.fromCharCode(char.charCodeAt(0) + 0xfee0));
+  await dialog.getByRole("textbox").fill(fullWidthURL);
+  await expect(links.first()).toHaveAttribute("href", item.url);
+  await page.route("**/*", route => route.request().isNavigationRequest()
+    ? route.fulfill({ body: "Destination" })
+    : route.continue());
+  const clickPath = `/api/links/${encodeURIComponent(item.id)}/click`;
+  await page.route("**/api/links/*/click", route => route.fulfill({ status: 204 }));
+  const click = page.waitForRequest(request => request.method() === "POST" && new URL(request.url()).pathname === clickPath);
   await dialog.getByRole("textbox").press("Enter");
-  await expect(page).toHaveURL("https://paste.yuelili.com/");
+  await click;
+  await expect(page).toHaveURL(new URL(item.url).href);
 });
 
 test("既有分类和主题直达、刷新及返回入口", async ({ page, request }) => {
-  const catalog = await (await request.get("/api/navigation")).json() as NavigationResponse;
-  const category = catalog.categories.find((entry) => entry.groups.length > 0);
-  expect(category).toBeTruthy();
-  if (!category) return;
-  const group = category.groups[0]!;
+  const { category, group } = await loadDirectory(request);
   const path = `/categories/${encodeURIComponent(category.id)}`;
   await page.goto(path);
   await expect(page.getByRole("heading", { name: category.title, exact: true })).toBeVisible();
@@ -53,9 +73,9 @@ test("既有分类和主题直达、刷新及返回入口", async ({ page, reque
   await expect(page).toHaveURL(/group=/);
   await page.goto(`/?category=${encodeURIComponent(category.id)}`);
   await expect(page).toHaveURL(new RegExp(`${path}$`));
-  await page.getByRole("navigation", { name: "面包屑" }).getByRole("link", { name: "月离站群" }).click();
+  await page.getByRole("navigation", { name: "面包屑" }).getByRole("link", { name: "网站导航" }).click();
   await expect(page).toHaveURL(/\/#categories$/);
-  await expect(page.getByRole("region", { name: "月离站群" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "网站目录" })).toBeVisible();
   await page.goto("/navigation");
   await expect(page).toHaveURL(/\/#categories$/);
   expect((await page.goto("/categories/not-a-real-category"))?.status()).toBe(404);
@@ -68,25 +88,30 @@ test("网站卡片和九宫格在窄屏、桌面与明暗主题可用", async ({
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ["light", "dark"]) {
       await page.goto("/");
-      await expect(page.getByRole("region", { name: "月离站群" })).toBeVisible();
+      const directory = page.getByRole("region", { name: "网站目录" });
+      await expect(directory).toBeVisible();
       const html = page.locator("html");
       if (!(await html.evaluate((element, theme) => element.classList.contains(theme), theme))) {
         await page.getByRole("button", { name: "切换颜色模式" }).click();
       }
       await expect(html).toHaveClass(new RegExp(`(^| )${theme}( |$)`));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      await page.getByRole("region", { name: "月离站群" }).locator("img").evaluateAll(async (images) => {
+      await directory.locator("img").evaluateAll(async (images) => {
         await Promise.race([
           Promise.allSettled(images.map((image) => image.decode())),
           new Promise((resolve) => setTimeout(resolve, 3000)),
         ]);
       });
-      await page.screenshot({ path: testInfo.outputPath(`portal-${width}-${theme}.png`), fullPage: true, animations: "disabled" });
+      await page.screenshot({ path: testInfo.outputPath(`directory-${width}-${theme}.png`), fullPage: true, animations: "disabled" });
     }
   }
+  const response = page.waitForResponse("**/shared/site-launcher/v1.json");
   await page.getByRole("button", { name: "快捷入口" }).click();
-  const launcher = page.locator("[data-site-launcher]");
-  await expect(launcher.getByRole("link", { name: "文档", exact: true })).toHaveAttribute("href", "https://docs.yuelili.com/");
+  const { sites } = await (await response).json() as { sites: { name: string; url: string }[] };
+  const site = sites[0];
+  if (!site) throw new Error("共享快捷入口目录中缺少网站");
+  const launcher = page.getByRole("region", { name: "快捷入口" });
+  await expect(launcher.getByRole("link", { name: site.name, exact: true })).toHaveAttribute("href", site.url);
   await page.keyboard.press("Escape");
   await expect(launcher).toBeHidden();
   expect(errors).toEqual([]);
