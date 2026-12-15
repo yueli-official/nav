@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationResult } from "~/types/navigation";
+import { recordNavigationClick } from "~/utils/navigation";
 
 const { entry } = defineProps<{ entry: NavigationResult }>();
 const tone = computed(() => {

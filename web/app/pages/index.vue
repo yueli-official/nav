@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationResponse } from "~/types/navigation";
+import { recordNavigationClick } from "~/utils/navigation";
 
 const route = useRoute();
 if (typeof route.query.category === "string" && route.query.category) {

@@ -17,9 +17,9 @@ useHead(() => ({
 <template>
   <UApp :toaster="null">
     <NuxtLoadingIndicator color="var(--ui-primary)" :height="3" />
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
+    <ConsumerSiteFeedback site="nav" :areas="{ submit: 'submit' }">
+      <NuxtLayout><NuxtPage /></NuxtLayout>
+    </ConsumerSiteFeedback>
     <YFeedbackToastRegion />
   </UApp>
 </template>

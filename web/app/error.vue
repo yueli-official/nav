@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { NuxtError } from "#app";
+import { clearError, reloadNuxtApp, type NuxtError } from "#app";
 import { FailureNotice } from "@yueli/ui/feedback/pattern";
 import { navFailureFeedback } from "~/utils/navFailureFeedback";
 
