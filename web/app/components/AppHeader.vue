@@ -74,7 +74,6 @@ if (import.meta.client) {
     { immediate: true },
   );
 }
-const { loggedIn: headerLoggedIn } = useAuth();
 </script>
 
 <template>
@@ -94,7 +93,7 @@ const { loggedIn: headerLoggedIn } = useAuth();
           <UColorModeButton color="neutral" variant="ghost" aria-label="切换颜色模式" />
         </UTooltip>
         <YSiteLauncher />
-        <ConsumerAccountControl :trigger-mode="headerLoggedIn ? 'collapsed' : 'inline'" :context-actions="accountActions" />
+        <ConsumerAccountControl :context-actions="accountActions" />
       </div>
     </div>
   </header>

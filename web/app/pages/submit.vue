@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { AccountLoginButton } from "@yueli/ui/account-menu/pattern";
 import { z } from "zod";
 import type { NavigationResponse, SubmissionPolicy } from "~/types/navigation";
 
@@ -67,7 +68,7 @@ async function submit() {
         <div v-else-if="limit === 0" class="nav-gate">
           <UIcon name="i-tabler-user-circle" />
           <h2>{{ policy?.mode === 'admin' ? '当前仅管理员可投稿' : '登录后即可推荐网站' }}</h2>
-          <UButton v-if="!loggedIn && policy?.mode === 'user'" label="登录" @click="login('/submit')" />
+          <AccountLoginButton prominent v-if="!loggedIn && policy?.mode === 'user'" label="登录" @click="login('/submit')" />
         </div>
         <UAlert v-else-if="!groups.length" color="neutral" variant="soft" title="暂时没有可投稿的分组" />
         <UForm v-else :schema="schema" :state="form" class="space-y-5" @submit="submit">
